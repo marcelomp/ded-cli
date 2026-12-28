@@ -12,6 +12,19 @@ A terminal UI that lists running processes with a fuzzy filter, so you can find 
 
 The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge is live once the repository is pushed to `marcelomp/ded-cli`; until then the link 404s.
 
+## Features
+
+- **Find it fast** — type to fuzzy-filter against process names *and* full command lines, with word anchors (`^node`, `3000$`), exact substrings (`'ssh`), negations (`!grep`), and best-match ranking.
+- **Kill with care** — a `y/N` confirmation by default, `SIGTERM` first with automatic escalation to `SIGKILL` if the process ignores it, and clear reporting either way.
+- **Scopes for real life** — one process, a whole `--children` tree (deepest first), or a `--group` kill.
+- **Sort your way** — click a column header to sort, click again to flip (`▲`/`▼` shows the direction), `ctrl-s` for busiest-first.
+- **Mouse and keyboard** — click rows to select, scroll the wheel, or never touch the mouse at all.
+- **Safe by design** — refuses to kill pid 1, itself, or any kill whose tree or group would reach ded and your shell.
+- **One-shot mode** (`-o`) for scripts and keybindings — kills, quits itself, and reports on the real terminal.
+- **Feather-light** — ~2% CPU idle, 0% while you are typing in the filter; the scanner pauses whenever its output would be thrown away.
+
+The full walkthrough, use case by use case, is in [`docs/features.md`](docs/features.md); what is next lives in [`docs/roadmap.md`](docs/roadmap.md).
+
 ## Install
 
 The crates.io name `ded` belongs to an unrelated crate (the crate here is `ded-cli`; `ded-cli` itself is not published), so build it from source. You need a stable Rust toolchain (1.88 or newer; the crate uses edition 2024).
@@ -72,7 +85,7 @@ The table shows `PID`, `NAME`, `USER`, `CPU%`, `MEM` and `COMMAND`. The optional
 | `-o`, `--os`, `--quit-after-kill` | One-shot mode: quit as soon as the selected process is gone, and print what was killed. Waits out the escalation, so a process that ignores `TERM` is still finished off with `KILL` first. | off |
 | `--signal <SIGNAL>` | Signal to send first: `TERM`, `KILL`, `INT`, `HUP`, `QUIT`, `USR1`, `USR2`, or a number. Case-insensitive, and a `SIG` prefix is accepted (`sigterm`, `15`). | `TERM` |
 | `--escalate-after <MS>` | Escalate to `KILL` this many milliseconds after the first signal. `0` disables escalation. | `2000` |
-| `--interval <MS>` | How often to poll for processes, in milliseconds. Values below `50` are raised to `50` so the polling thread cannot spin. | `1000` |
+| `--interval <MS>` | How often to poll for processes, in milliseconds. Values below `50` are raised to `50` so the polling thread cannot spin. | `1500` |
 | `-h`, `--help` | Print help, including the key list and the filter syntax. | |
 | `-V`, `--version` | Print the version. | |
 
@@ -88,9 +101,23 @@ The table shows `PID`, `NAME`, `USER`, `CPU%`, `MEM` and `COMMAND`. The optional
 | any other character | Insert it into the filter |
 | `ctrl-u` | Clear the filter |
 | `ctrl-r` | Refresh now, even while the list is frozen |
+| `ctrl-s` | Reset the sort to busiest-first |
 | `enter` | Kill the selected process |
 | `esc` | Clear the filter, or quit when the filter is already empty |
 | `ctrl-c` | Quit |
+
+### Mouse
+
+Ded captures the mouse while running, so the terminal no longer receives clicks and wheel events for scrollback — they drive the list instead.
+
+| Input | Action |
+| --- | --- |
+| Click a column header | Sort by that column (busiest-first for numbers, alphabetical for text) |
+| Click the sorted header again | Flip the direction; the header shows `▲` / `▼` |
+| Click a row | Select it |
+| Wheel up / down | Move the selection |
+
+Nothing mouse-related counts while the `kill … ? [y/N]` prompt is up.
 
 While the `kill … ? [y/N]` prompt is up, only the answer counts:
 
@@ -147,7 +174,7 @@ With a filter active, results are ranked best-match-first and the top match is s
 cargo test
 ```
 
-77 tests pass, covering the filter operators, selection and freezing, the kill rules and refusals, and the real signal paths — a few of them spawn their own `sleep` processes and signal those, never anything they did not start.
+91 tests pass, covering the filter operators, selection and freezing, the display sort and its mouse wiring, the scanner pause and refresh pokes, the kill rules and refusals, and the real signal paths — a few of them spawn their own `sleep` processes and signal those, never anything they did not start.
 
 One test is ignored by default because it prints the rendered layout instead of asserting on it:
 
