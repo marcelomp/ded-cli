@@ -11,11 +11,13 @@
 # formula can meaningfully call it during a build. It is installed for people
 # to run by hand. Do not add it to another formula's `depends_on`.
 #
-# Status of this file: the repository has no remote and no tags yet, so the
-# `sha256` below is not yet knowable and is marked PLACEHOLDER. Nothing else
-# is invented: the homepage, url and license are real. See Formula/README.md
-# for the step-by-step on filling in the digest, installing locally today,
-# and bumping.
+# Status of this file: everything is real. The repository is pushed as
+# `marcelomp/ded-cli` and released with tag `v0.0.1`; the `sha256` below is
+# the digest of that tag's GitHub archive tarball. While the repository is
+# private, Homebrew cannot fetch the url — GitHub serves it only to
+# authenticated requests — so stable installs start working for everyone
+# once the repository is made public. See Formula/README.md for installing
+# locally in the meantime, and for bumping.
 #
 # ────────────────────────────────────────────────────────────────────────────
 
@@ -31,15 +33,12 @@ class Ded < Formula
   # `version` is derived from the tag in this URL, so the two must agree.
   url "https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.0.1.tar.gz"
 
-  # PLACEHOLDER: a real digest cannot exist until the tag is pushed, so this
-  # is 64 zeros and `brew install` (stable) will refuse it until replaced.
-  # Homebrew will tell you the correct value when it rejects this one, or
-  # compute it yourself after pushing the tag:
+  # The digest of the tag's GitHub archive tarball. Compute it from that URL,
+  # never from a local `git archive` — GitHub's archive bytes differ from a
+  # locally generated tarball. Recompute on every bump:
   #
   #   curl -fsSL https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.0.1.tar.gz | shasum -a 256
-  #
-  # Paste the resulting 64 hex digits here, replacing the zeros.
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "4d129c68ea25b036f24a3bfc9f4383a94a56eb9728364f00993717777a8e18d4"
 
   license "MIT"
 
@@ -49,11 +48,12 @@ class Ded < Formula
   #
   #   brew install --HEAD marcelomp/ded-cli
   #
-  # This stanza needs the remote to exist, exactly like the stable `url` does:
-  # Homebrew resolves `head` by running `git clone` on this URL, so it cannot
-  # work before the repository is pushed. To exercise the formula against a
-  # local checkout in the meantime, point the tapped copy's `head` at the
-  # checkout with an explicit strategy — see Formula/README.md.
+  # This stanza needs the remote to be reachable, exactly like the stable
+  # `url` does: Homebrew resolves `head` by running `git clone` on this URL,
+  # so it cannot work while the repository is private (https clone without
+  # credentials fails). To exercise the formula against a local checkout in
+  # the meantime, point the tapped copy's `head` at the checkout with an
+  # explicit strategy — see Formula/README.md.
   #
   # `branch:` is mandatory for a git URL. The default branch is `main`.
   head "https://github.com/marcelomp/ded-cli.git", branch: "main"

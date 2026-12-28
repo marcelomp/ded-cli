@@ -8,21 +8,25 @@ Everything below was checked against the Homebrew installed at `/opt/homebrew`
 by reading its own Ruby source, not from memory. Commands are written out in
 full.
 
-## What is still a placeholder, and why
+## What is no longer a placeholder
 
-The repository has **no remote and no tags yet**, so exactly one value in the
-formula cannot be known yet. Everything else is filled in:
+Every value in the formula is real: the repository is pushed to
+`marcelomp/ded-cli`, the tag `v0.0.1` exists, and the `sha256` is the digest
+of that tag's archive tarball. Field by field:
 
-| Field | State | What it needs |
-| --- | --- | --- |
-| `homepage` | `https://github.com/marcelomp/ded-cli` | Real. Push the repository to `marcelomp/ded-cli`, or edit this and the `url` if the repo lands elsewhere. |
-| `url` | `.../archive/refs/tags/v0.0.1.tar.gz` | Real once the tag `v0.0.1` (matching `version` in `Cargo.toml`) is pushed. |
-| `sha256` | 64 zeros | **Still a placeholder.** A digest cannot exist before the tag is pushed. See "Bumping" for the exact command. |
-| `license` | `"MIT"` | Resolved — `LICENSE` is committed and `Cargo.toml` declares `license = "MIT"`. |
-| `head` | `.../ded-cli.git`, `branch: "main"` | Real. The default branch is `main`. |
+| Field | State |
+| --- | --- |
+| `homepage` | `https://github.com/marcelomp/ded-cli` — the pushed repository. |
+| `url` | `.../archive/refs/tags/v0.0.1.tar.gz` — the tag exists. |
+| `sha256` | Real — the digest of the tagged tarball. Recompute on every bump (see "Bumping"). |
+| `license` | `"MIT"` — `LICENSE` is committed and `Cargo.toml` declares `license = "MIT"`. |
+| `head` | `.../ded-cli.git`, `branch: "main"` — the default branch. |
 
-The `sha256` is the only thing standing between a pushed tag and a working
-`brew install`.
+One caveat while the repository is **private**: GitHub serves the archive
+tarball and the https clone URL only to authenticated requests, and
+Homebrew's fetch is unauthenticated. So stable installs and `--HEAD` both
+fail on the network until the repository — and the tap repository — are made
+public. Local testing is unaffected: the two options below keep working.
 
 ## Installing it locally today
 
@@ -42,12 +46,13 @@ user/tap/name references, never filesystem paths."*
 The same applies to `brew install https://.../ded.rb`. The supported route is a
 **tap**, even for local development.
 
-### 2. Today nothing can be fetched at all — including `--HEAD`
+### 2. While the repository is private, nothing can be fetched — including `--HEAD`
 
-Both the stable `url` and the `head` URL point at a repository that does not
-exist yet, and Homebrew resolves `head` by running `git clone <head-url>`. So
-`--HEAD` is *not* an escape hatch from the placeholder; it needs the remote
-too. Until the repository is pushed, you have two honest options.
+The repository exists now, but it is private: GitHub serves the archive
+tarball and the https clone URL only to authenticated requests, and
+Homebrew's fetch runs unauthenticated. So neither the stable `url` nor the
+`head` URL resolves until the repository is made public. To use `ded`
+today, you have two honest options.
 
 #### Option A — run the tool without the formula
 
@@ -103,7 +108,8 @@ Notes on both options:
 - Tapping **clones** the directory. Later edits to your working copy do not
   reach the tap until you commit and run `brew update`.
 - The stable path (`brew install marcelomp/ded-cli/ded`, without `--HEAD`)
-  keeps failing on the placeholder `sha256` until you fill it in.
+  fails on the network while the repository is private; it works once the
+  repository is public, since the `sha256` is filled in.
 
 A quicker way to iterate on the formula itself, skipping the tap clone: put it
 in the tap directory by hand, edit it there directly, and re-run
@@ -119,7 +125,10 @@ git init -q && git add -A && git commit -qm "ded formula"
 brew install --HEAD marcelomp/homebrew-ded/ded
 ```
 
-### After the push — the normal route
+### Once the repositories are public — the normal route
+
+These are the end-state commands. Against the private repositories they fail
+at the fetch; the two options above are the way to install locally today.
 
 ```sh
 brew tap marcelomp/ded                     # clones github.com/marcelomp/homebrew-ded
