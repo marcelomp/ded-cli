@@ -1,0 +1,24 @@
+[package]
+name = "ded-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Interactively fuzzy-find and kill running processes"
+license = "MIT"
+# ratatui 0.30 requires 1.88; stating it here makes the requirement enforceable
+# rather than a claim in the README.
+rust-version = "1.88"
+
+# The command is `ded`; the crate is `ded-cli` (the bare `ded` name belongs to
+# an unrelated crate on crates.io, and the repo is ded-cli either way).
+[[bin]]
+name = "ded"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+nucleo = "0.5"
+ratatui = { version = "0.30", features = ["crossterm_0_29"] }
+sysinfo = "0.40"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

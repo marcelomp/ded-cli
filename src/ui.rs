@@ -1,0 +1,743 @@
+//! Rendering. A pure function of `App` to the screen.
+//!
+//! The look borrows from btop: a rounded panel whose border carries the live
+//! stats, load meters drawn with block characters and coloured as they climb,
+//! and a key-hint bar along the bottom. Anything decorative is dropped on a
+//! small terminal so the process list keeps as much room as possible.
+
+use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{
+    Block, BorderType, Cell, HighlightSpacing, Paragraph, Row, Scrollbar, ScrollbarOrientation,
+    ScrollbarState, Table, TableState,
+};
+
+use crate::app::{App, Level};
+use crate::proc::ProcRow;
+
+/// Used for the things that are alive: the prompt, the header, the keys.
+const ACCENT: Color = Color::Cyan;
+
+/// How many cells wide a load meter is.
+const METER_WIDTH: usize = 6;
+
+/// The selection marker plus its space. The column is always reserved, so the
+/// table never shifts as the selection moves.
+const SYMBOL_WIDTH: u16 = 2;
+
+/// Blank cells between columns. The table defaults to this too, but it is
+/// stated explicitly because the column width maths below depends on it.
+const COLUMN_SPACING: u16 = 1;
+
+/// Below these heights parts of the frame are dropped, so a short terminal
+/// still shows processes rather than furniture.
+const MIN_HEIGHT_FOR_BORDER: u16 = 10;
+const MIN_HEIGHT_FOR_DETAIL: u16 = 12;
+
+/// Below these widths the optional columns go, rather than squeezing the
+/// command line out of existence.
+const MIN_WIDTH_FOR_USER: u16 = 72;
+const MIN_WIDTH_FOR_MEM: u16 = 60;
+
+/// The cheapest way to make a terminal look busy is to fill it with chrome.
+/// These hints are the only thing that should ever appear when nothing is
+/// happening.
+const HINTS: [(&str, &str); 5] = [
+    ("↑↓", "select"),
+    ("enter", "kill"),
+    ("esc", "clear"),
+    ("^R", "refresh"),
+    ("^C", "quit"),
+];
+
+fn dim() -> Style {
+    Style::new().add_modifier(Modifier::DIM)
+}
+
+/// Which optional columns fit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Columns {
+    user: bool,
+    mem: bool,
+}
+
+fn columns_for(width: u16) -> Columns {
+    Columns {
+        user: width >= MIN_WIDTH_FOR_USER,
+        mem: width >= MIN_WIDTH_FOR_MEM,
+    }
+}
+
+pub fn draw(frame: &mut Frame, app: &mut App) {
+    let area = frame.area();
+    let bordered = area.height >= MIN_HEIGHT_FOR_BORDER && area.width >= 40;
+    let detailed = area.height >= MIN_HEIGHT_FOR_DETAIL;
+
+    let mut heights = vec![Constraint::Min(3)];
+    if detailed {
+        heights.push(Constraint::Length(1));
+    }
+    heights.push(Constraint::Length(1)); // filter
+    heights.push(Constraint::Length(1)); // status
+    let chunks = Layout::vertical(heights).split(area);
+
+    let mut next = 0;
+    draw_table(frame, app, chunks[next], bordered);
+    next += 1;
+    if detailed {
+        draw_detail(frame, app, chunks[next]);
+        next += 1;
+    }
+    draw_filter(frame, app, chunks[next]);
+    next += 1;
+    draw_status(frame, app, chunks[next]);
+}
+
+fn draw_table(frame: &mut Frame, app: &mut App, area: Rect, bordered: bool) {
+    let block = bordered.then(|| {
+        Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(Style::new().fg(Color::DarkGray))
+            .title_top(Line::from(vec![
+                Span::styled("─ ", Style::new().fg(Color::DarkGray)),
+                Span::styled("ded ", Style::new().fg(ACCENT).add_modifier(Modifier::BOLD)),
+            ]))
+            // btop puts live stats in the border; so do we.
+            .title_top(
+                Line::from(Span::styled(
+                    format!(
+                        " {} procs · {} ",
+                        app.row_count(),
+                        human_bytes(app.total_mem_bytes())
+                    ),
+                    Style::new().fg(Color::DarkGray),
+                ))
+                .right_aligned(),
+            )
+    });
+
+    let inner = match &block {
+        Some(block) => block.inner(area),
+        None => area,
+    };
+    if let Some(block) = block {
+        frame.render_widget(block, area);
+    }
+
+    // The header takes one row; pageup/pagedown move by what is left.
+    let body_rows = inner.height.saturating_sub(1) as usize;
+    app.set_viewport_rows(body_rows);
+
+    // A long list gets a scrollbar down its right edge, which costs the command
+    // column one cell. Only paid for when there is something to scroll.
+    let scrolling = app.visible_len() > body_rows;
+    let table_area = if scrolling {
+        Rect {
+            width: inner.width.saturating_sub(1),
+            ..inner
+        }
+    } else {
+        inner
+    };
+
+    let columns = columns_for(table_area.width);
+    // Ask the layout engine for the width the command column will actually get,
+    // so its text can be cut with an ellipsis rather than mid-word.
+    let command_width = command_width(table_area.width.saturating_sub(SYMBOL_WIDTH), columns);
+    let rows: Vec<Row> = (0..app.visible_len())
+        .filter_map(|index| app.visible_row(index))
+        .map(|row| row_of(row, columns, command_width))
+        .collect();
+
+    let table = Table::new(rows, widths(columns))
+        .header(header_row(columns))
+        .column_spacing(COLUMN_SPACING)
+        .row_highlight_style(Style::new().add_modifier(Modifier::REVERSED | Modifier::BOLD))
+        .highlight_symbol("▸ ")
+        // Always reserve the symbol column, so the table never shifts sideways
+        // as the selection appears and disappears.
+        .highlight_spacing(HighlightSpacing::Always);
+
+    let mut state = TableState::default().with_selected(app.selection());
+    frame.render_stateful_widget(table, table_area, &mut state);
+
+    if scrolling {
+        // `offset` is only known once the table has been rendered above.
+        let mut bar = ScrollbarState::new(app.visible_len()).position(state.offset());
+        frame.render_stateful_widget(
+            Scrollbar::new(ScrollbarOrientation::VerticalRight)
+                .style(Style::new().fg(Color::DarkGray))
+                .begin_symbol(None)
+                .end_symbol(None),
+            Rect {
+                x: inner.x + inner.width.saturating_sub(1),
+                y: inner.y + 1,
+                width: 1,
+                height: inner.height.saturating_sub(1),
+            },
+            &mut bar,
+        );
+    }
+}
+
+fn widths(columns: Columns) -> Vec<Constraint> {
+    let mut widths = vec![
+        Constraint::Length(6),  // pid
+        Constraint::Length(18), // name
+    ];
+    if columns.user {
+        widths.push(Constraint::Length(10));
+    }
+    widths.push(Constraint::Length(6 + METER_WIDTH as u16)); // cpu value + meter
+    if columns.mem {
+        widths.push(Constraint::Length(8));
+    }
+    widths.push(Constraint::Min(12)); // command
+    widths
+}
+
+fn header_row(columns: Columns) -> Row<'static> {
+    let mut labels = vec!["PID", "NAME"];
+    if columns.user {
+        labels.push("USER");
+    }
+    labels.push("CPU%");
+    if columns.mem {
+        labels.push("MEM");
+    }
+    labels.push("COMMAND");
+
+    Row::new(labels.into_iter().map(Cell::new).collect::<Vec<_>>()).style(
+        Style::new()
+            .fg(ACCENT)
+            .add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
+    )
+}
+
+fn row_of(row: &ProcRow, columns: Columns, command_width: usize) -> Row<'static> {
+    // The table puts a blank cell between columns, so cells carry no padding of
+    // their own.
+    let mut cells = vec![Cell::new(row.pid.to_string()), Cell::new(row.name.clone())];
+    if columns.user {
+        cells.push(Cell::new(row.user.clone()));
+    }
+    cells.push(cpu_cell(row.cpu));
+    if columns.mem {
+        cells.push(Cell::new(format!("{:>7}", human_bytes(row.mem_bytes))));
+    }
+    cells.push(Cell::new(truncate(&row.cmdline, command_width)));
+    Row::new(cells)
+}
+
+/// How wide the command column will be, asked of the layout engine rather than
+/// recomputed by hand, so it stays right if the columns change.
+fn command_width(available: u16, columns: Columns) -> usize {
+    // Mirror what the table does: the same constraints, with the inter-column
+    // spacing between them.
+    let mut probe = Vec::new();
+    for (index, width) in widths(columns).into_iter().enumerate() {
+        if index > 0 {
+            probe.push(Constraint::Length(COLUMN_SPACING));
+        }
+        probe.push(width);
+    }
+    Layout::horizontal(probe)
+        .split(Rect::new(0, 0, available, 1))
+        .last()
+        .map_or(0, |area| area.width as usize)
+}
+
+/// Cut to `width` cells, marking the cut with an ellipsis so it reads as
+/// deliberate rather than as a bug.
+///
+/// Counts characters rather than display columns: process names and command
+/// lines are overwhelmingly single-width, and being a cell out on a wide
+/// character costs nothing here.
+fn truncate(text: &str, width: usize) -> String {
+    if text.chars().count() <= width {
+        return text.to_string();
+    }
+    let mut cut: String = text.chars().take(width.saturating_sub(1)).collect();
+    cut.push('…');
+    cut
+}
+
+/// The CPU value followed by a meter, coloured by how hard the process is
+/// working. The meter is what makes the table scannable: the busy process is
+/// the long bright one, without having to read any numbers.
+fn cpu_cell(cpu: f32) -> Cell<'static> {
+    let (filled, track) = meter(cpu, METER_WIDTH);
+    Cell::new(Line::from(vec![
+        Span::raw(format!("{cpu:>5.1} ")),
+        Span::styled(filled, Style::new().fg(load_colour(cpu))),
+        Span::styled(track, Style::new().fg(Color::DarkGray)),
+    ]))
+}
+
+/// A fixed-width meter: whole blocks, then an eighth-block for the remainder,
+/// over a faint track. Always exactly `width` characters.
+fn meter(value: f32, width: usize) -> (String, String) {
+    const EIGHTHS: [char; 8] = ['▏', '▎', '▍', '▌', '▋', '▊', '▉', '█'];
+    // CPU can exceed 100% on a multi-core machine; the meter is capped.
+    let ratio = (value / 100.0).clamp(0.0, 1.0);
+    let eighths = (ratio * width as f32 * 8.0).round() as usize;
+    let (whole, remainder) = (eighths / 8, eighths % 8);
+
+    let mut filled = String::new();
+    for _ in 0..whole.min(width) {
+        filled.push('█');
+    }
+    if whole < width && remainder > 0 {
+        filled.push(EIGHTHS[remainder - 1]);
+    }
+    let track = "░".repeat(width - filled.chars().count());
+    (filled, track)
+}
+
+/// Green through red as load climbs, the way btop colours its meters.
+fn load_colour(value: f32) -> Color {
+    if value >= 60.0 {
+        Color::Red
+    } else if value >= 25.0 {
+        Color::Yellow
+    } else {
+        Color::Green
+    }
+}
+
+/// A strip describing the selection, including the command line the table had
+/// to truncate.
+fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
+    let line = match app.selected_row() {
+        Some(row) => {
+            let mut spans = vec![
+                Span::styled(
+                    format!(" {} ", row.pid),
+                    Style::new().fg(ACCENT).add_modifier(Modifier::BOLD),
+                ),
+                Span::styled("· ", dim()),
+                Span::styled(format!("{} ", row.user), dim()),
+                Span::styled("· ", dim()),
+                Span::styled(
+                    format!("{:.1}% cpu ", row.cpu),
+                    Style::new().fg(load_colour(row.cpu)),
+                ),
+                Span::styled("· ", dim()),
+                Span::styled(format!("{} ", human_bytes(row.mem_bytes)), dim()),
+                Span::styled("· ", dim()),
+            ];
+            spans.push(Span::styled(
+                row.cmdline.clone(),
+                Style::new().fg(Color::Gray),
+            ));
+            Line::from(spans)
+        }
+        None => Line::from(Span::styled(" no process selected", dim())),
+    };
+    frame.render_widget(Paragraph::new(line), area);
+}
+
+fn draw_filter(frame: &mut Frame, app: &App, area: Rect) {
+    let chunks = Layout::horizontal([Constraint::Min(16), Constraint::Length(22)]).split(area);
+
+    let (before, at, after) = app.query().parts();
+    let cursor = match at {
+        Some(c) => Span::styled(c.to_string(), Style::new().add_modifier(Modifier::REVERSED)),
+        None => Span::styled(" ", Style::new().add_modifier(Modifier::REVERSED)),
+    };
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled("❯ ", Style::new().fg(ACCENT).add_modifier(Modifier::BOLD)),
+            Span::raw(before),
+            cursor,
+            Span::raw(after),
+            // An empty prompt is a mystery on first run; say what it is for,
+            // and stop saying it the moment there is a query to show.
+            if app.query().is_empty() {
+                Span::styled("  type to filter", dim())
+            } else {
+                Span::raw("")
+            },
+        ])),
+        chunks[0],
+    );
+
+    // Match count, and a marker when the list is being held still on purpose.
+    let mut right = if app.is_loading() {
+        "loading…".to_string()
+    } else {
+        format!("{}/{}", app.visible_len(), app.row_count())
+    };
+    if app.is_frozen() {
+        right.push_str(" · frozen");
+    }
+    frame.render_widget(
+        Paragraph::new(Line::from(Span::styled(right, dim())).right_aligned()),
+        chunks[1],
+    );
+}
+
+fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
+    let line = match app.confirm_label() {
+        Some(label) => Line::from(vec![
+            Span::styled(
+                " kill ",
+                Style::new()
+                    .fg(Color::Black)
+                    .bg(Color::Red)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            // The badge already carries its own padding, so the label follows it
+            // directly: `kill 4821 node? [y/N]`.
+            Span::styled(label, Style::new().add_modifier(Modifier::BOLD)),
+            Span::raw("? "),
+            Span::styled(
+                "[y/N]",
+                Style::new().fg(Color::Red).add_modifier(Modifier::BOLD),
+            ),
+        ]),
+        None => match app.message() {
+            Some((text, level)) => {
+                let (glyph, style) = match level {
+                    Level::Error => ("✗", Style::new().fg(Color::Red)),
+                    Level::Info => ("✓", Style::new().fg(Color::Green)),
+                };
+                Line::from(vec![
+                    Span::styled(format!(" {glyph} "), style.add_modifier(Modifier::BOLD)),
+                    Span::styled(text.clone(), style),
+                ])
+            }
+            None => key_hints(),
+        },
+    };
+    frame.render_widget(Paragraph::new(line), area);
+}
+
+/// The keys brighter than the actions they perform, as btop's footer does.
+fn key_hints() -> Line<'static> {
+    let mut spans = Vec::new();
+    for (index, (key, action)) in HINTS.iter().enumerate() {
+        if index > 0 {
+            spans.push(Span::styled("  ·  ", dim()));
+        }
+        spans.push(Span::styled(
+            *key,
+            Style::new().fg(ACCENT).add_modifier(Modifier::BOLD),
+        ));
+        spans.push(Span::styled(format!(" {action}"), dim()));
+    }
+    Line::from(spans)
+}
+
+fn human_bytes(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "K", "M", "G", "T"];
+    let mut value = bytes as f64;
+    let mut unit = 0;
+    while value >= 1024.0 && unit < UNITS.len() - 1 {
+        value /= 1024.0;
+        unit += 1;
+    }
+    if unit == 0 {
+        format!("{bytes}B")
+    } else {
+        format!("{value:.1}{}", UNITS[unit])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cli::Args;
+    use clap::Parser;
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicBool;
+    use sysinfo::Pid;
+
+    /// Render the UI to a string, so the layout can be asserted on directly
+    /// instead of being taken on trust.
+    fn render(app: &mut App, width: u16, height: u16) -> String {
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
+        terminal.draw(|frame| draw(frame, app)).expect("draw");
+        let buffer = terminal.backend().buffer();
+        let mut out = String::new();
+        for y in 0..buffer.area.height {
+            for x in 0..buffer.area.width {
+                out.push_str(buffer.cell((x, y)).map_or(" ", |cell| cell.symbol()));
+            }
+            out.push('\n');
+        }
+        out
+    }
+
+    fn row(pid: u32, name: &str, cmdline: &str, cpu: f32, mem: u64) -> ProcRow {
+        ProcRow {
+            pid: Pid::from_u32(pid),
+            name: name.to_string(),
+            user: "mmendes".to_string(),
+            cpu,
+            mem_bytes: mem,
+            cmdline: cmdline.to_string(),
+        }
+    }
+
+    fn app_with(rows: Vec<ProcRow>, extra: &[&str]) -> App {
+        let mut argv = vec!["ded"];
+        argv.extend_from_slice(extra);
+        let args = Args::parse_from(argv);
+        let mut app = App::new(&args, Arc::new(AtomicBool::new(false)));
+        app.ingest(rows);
+        // Let the background matcher finish, so the list is populated.
+        for _ in 0..200 {
+            app.tick();
+            if !app.matcher_running() {
+                break;
+            }
+        }
+        app
+    }
+
+    fn sample() -> Vec<ProcRow> {
+        vec![
+            row(
+                4821,
+                "node",
+                "node server.js --port 3000",
+                98.3,
+                1_288_490_188,
+            ),
+            row(
+                4830,
+                "postgres",
+                "postgres -D /var/lib/pg",
+                34.1,
+                858_993_459,
+            ),
+            row(4840, "sleep", "sleep 3000", 0.0, 4096),
+        ]
+    }
+
+    /// Prints the layout, for eyeballing a change:
+    /// `cargo test preview_the_layout -- --ignored --nocapture`
+    #[test]
+    #[ignore = "prints the layout instead of asserting on it"]
+    fn preview_the_layout() {
+        for (width, height) in [(100, 24), (68, 24), (100, 9)] {
+            let mut app = app_with(sample(), &[]);
+            let mut app = {
+                // Give the selection something to sit on other than the first row.
+                app.on_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+                app
+            };
+            println!(
+                "\n=== {width}x{height} ===\n{}",
+                render(&mut app, width, height)
+            );
+        }
+
+        // A list long enough to scroll, to see the scrollbar.
+        let many: Vec<ProcRow> = (0..40)
+            .map(|n| {
+                row(
+                    5000 + n,
+                    "worker",
+                    &format!("worker --shard {n}"),
+                    (40 - n) as f32,
+                    1024 * 1024 * (n as u64 + 1),
+                )
+            })
+            .collect();
+        let mut app = app_with(many, &[]);
+        for _ in 0..12 {
+            app.on_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+        }
+        println!("\n=== scrolling, 100x16 ===\n{}", render(&mut app, 100, 16));
+    }
+
+    #[test]
+    fn the_panel_border_carries_the_title_and_the_stats() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+
+        assert!(screen.contains("╭"), "rounded corner:\n{screen}");
+        assert!(screen.contains("ded"), "title:\n{screen}");
+        // Live stats in the border, btop style.
+        assert!(screen.contains("3 procs"), "process count:\n{screen}");
+        assert!(screen.contains("2.0G"), "total memory:\n{screen}");
+        // The bottom-right of the filter line reports the match count.
+        assert!(screen.contains("3/3"), "match count:\n{screen}");
+    }
+
+    #[test]
+    fn the_table_shows_its_columns_and_the_selection_marker() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+
+        for header in ["PID", "NAME", "USER", "CPU%", "MEM", "COMMAND"] {
+            assert!(screen.contains(header), "missing {header}:\n{screen}");
+        }
+        // The busiest process is selected, and marked.
+        assert!(screen.contains("▸ 4821"), "selection marker:\n{screen}");
+        assert!(screen.contains("node"), "process row:\n{screen}");
+    }
+
+    #[test]
+    fn the_detail_strip_shows_the_untruncated_command_line() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+        assert!(
+            screen.contains("node server.js --port 3000"),
+            "detail strip:\n{screen}"
+        );
+        assert!(screen.contains("98.3% cpu"), "detail cpu:\n{screen}");
+    }
+
+    #[test]
+    fn the_key_hints_appear_when_nothing_else_is_going_on() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+        assert!(screen.contains("select"), "hints:\n{screen}");
+        assert!(screen.contains("kill"), "hints:\n{screen}");
+    }
+
+    #[test]
+    fn a_message_replaces_the_key_hints() {
+        let mut app = app_with(sample(), &[]);
+        app.set_message("sent TERM to 1", Level::Info);
+        let screen = render(&mut app, 100, 24);
+        assert!(screen.contains("sent TERM to 1"), "message:\n{screen}");
+        assert!(
+            !screen.contains("select"),
+            "hints should be gone:\n{screen}"
+        );
+    }
+
+    #[test]
+    fn the_confirm_prompt_takes_over_the_status_line() {
+        let mut app = app_with(sample(), &[]);
+        // Enter with no -y asks first, rather than killing.
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        let screen = render(&mut app, 100, 24);
+
+        assert!(screen.contains("[y/N]"), "prompt:\n{screen}");
+        assert!(screen.contains("kill"), "prompt label:\n{screen}");
+        assert!(screen.contains("4821"), "the pid being killed:\n{screen}");
+        assert!(
+            !screen.contains("select"),
+            "hints should be gone:\n{screen}"
+        );
+    }
+
+    #[test]
+    fn optional_columns_are_dropped_on_a_narrow_terminal() {
+        let mut app = app_with(sample(), &[]);
+        let wide = render(&mut app, 100, 24);
+        assert!(wide.contains("USER") && wide.contains("MEM"), "{wide}");
+
+        let mut app = app_with(sample(), &[]);
+        let narrow = render(&mut app, 64, 24);
+        assert!(!narrow.contains("USER"), "USER should go first:\n{narrow}");
+        assert!(narrow.contains("MEM"), "MEM should survive:\n{narrow}");
+
+        let mut app = app_with(sample(), &[]);
+        let tiny = render(&mut app, 50, 24);
+        assert!(!tiny.contains("USER") && !tiny.contains("MEM"), "{tiny}");
+        // The command line is the last thing to go.
+        assert!(tiny.contains("COMMAND"), "{tiny}");
+    }
+
+    #[test]
+    fn the_frame_is_dropped_on_a_short_terminal() {
+        let mut app = app_with(sample(), &[]);
+        let tall = render(&mut app, 100, 24);
+        assert!(tall.contains("╭"), "{tall}");
+
+        // Short: no border, no detail strip, but the list and prompt remain.
+        let mut app = app_with(sample(), &[]);
+        let short = render(&mut app, 100, 8);
+        assert!(!short.contains("╭"), "border should go:\n{short}");
+        assert!(short.contains("❯"), "prompt should stay:\n{short}");
+        assert!(short.contains("4821"), "rows should stay:\n{short}");
+    }
+
+    #[test]
+    fn an_empty_filter_says_what_it_is_for() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+        assert!(screen.contains("type to filter"), "{screen}");
+
+        // It goes away as soon as there is a query to show instead.
+        app.on_key(KeyEvent::new(KeyCode::Char('n'), KeyModifiers::NONE));
+        let typed = render(&mut app, 100, 24);
+        assert!(!typed.contains("type to filter"), "{typed}");
+    }
+
+    #[test]
+    fn a_long_list_gets_a_scrollbar_and_a_short_one_does_not() {
+        // Three rows fit, so there is nothing to scroll and no cell is spent.
+        let mut app = app_with(sample(), &[]);
+        let short = render(&mut app, 100, 24);
+        assert!(
+            !short.contains('║'),
+            "short list should have no track:\n{short}"
+        );
+
+        // Forty rows do not fit in 24 lines. `║` is the track, which only the
+        // scrollbar draws — `█` would be ambiguous, the CPU meters use it too.
+        let many: Vec<ProcRow> = (0..40)
+            .map(|n| row(5000 + n, "worker", "worker --shard", 1.0, 1024))
+            .collect();
+        let mut app = app_with(many, &[]);
+        let long = render(&mut app, 100, 24);
+        assert!(
+            long.contains('║'),
+            "long list should have a scrollbar:\n{long}"
+        );
+    }
+
+    #[test]
+    fn the_meter_is_always_exactly_the_requested_width() {
+        for value in [0.0, 0.1, 2.0, 12.5, 50.0, 99.9, 100.0, 400.0] {
+            let (filled, track) = meter(value, METER_WIDTH);
+            assert_eq!(
+                filled.chars().count() + track.chars().count(),
+                METER_WIDTH,
+                "meter({value}) was the wrong width"
+            );
+        }
+    }
+
+    #[test]
+    fn the_meter_fills_in_proportion_to_load() {
+        assert_eq!(meter(0.0, 6), (String::new(), "░░░░░░".to_string()));
+        assert_eq!(meter(50.0, 6), ("███".to_string(), "░░░".to_string()));
+        assert_eq!(meter(100.0, 6), ("██████".to_string(), String::new()));
+        // Capped, because CPU can exceed 100% on a multi-core machine.
+        assert_eq!(meter(400.0, 6), ("██████".to_string(), String::new()));
+        // A partial block shows the remainder rather than rounding it away.
+        assert_eq!(meter(4.0, 6), ("▎".to_string(), "░░░░░".to_string()));
+    }
+
+    #[test]
+    fn the_meter_colour_climbs_with_load() {
+        assert_eq!(load_colour(0.0), Color::Green);
+        assert_eq!(load_colour(24.9), Color::Green);
+        assert_eq!(load_colour(25.0), Color::Yellow);
+        assert_eq!(load_colour(59.9), Color::Yellow);
+        assert_eq!(load_colour(60.0), Color::Red);
+        assert_eq!(load_colour(300.0), Color::Red);
+    }
+
+    #[test]
+    fn memory_is_rendered_in_readable_units() {
+        assert_eq!(human_bytes(0), "0B");
+        assert_eq!(human_bytes(512), "512B");
+        assert_eq!(human_bytes(2048), "2.0K");
+        assert_eq!(human_bytes(1024 * 1024 * 3 / 2), "1.5M");
+        assert_eq!(human_bytes(1024 * 1024 * 1024), "1.0G");
+    }
+}
