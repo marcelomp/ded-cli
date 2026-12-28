@@ -63,7 +63,7 @@ pub struct Args {
     pub escalate_after: u64,
 
     /// How often to poll for processes, in milliseconds
-    #[arg(long, value_name = "MS", default_value_t = 1000)]
+    #[arg(long, value_name = "MS", default_value_t = 1500)]
     pub interval: u64,
 }
 

@@ -107,18 +107,26 @@ fn row_of(process: &Process, users: Option<&Users>) -> ProcRow {
 /// How long to wait between the two refreshes that make CPU% meaningful.
 const CPU_BASELINE: Duration = Duration::from_millis(250);
 
+/// A message from the UI to the polling thread.
+enum Poke {
+    /// Poll once, immediately — even while periodic polling is paused.
+    Refresh,
+    /// Suspend or resume periodic polling.
+    SetPaused(bool),
+}
+
 /// Owns the background thread that polls for processes.
 ///
 /// The UI never blocks on `sysinfo`: it asks for the newest snapshot, and the
 /// thread keeps only the most recent one waiting.
 pub struct Refresher {
     rx: Receiver<Vec<ProcRow>>,
-    nudge: Sender<()>,
+    nudge: Sender<Poke>,
     _handle: JoinHandle<()>,
 }
 
 impl Refresher {
-    pub fn spawn(mut source: SysinfoSource, interval: Duration) -> Self {
+    pub fn spawn<S: ProcSource + Send + 'static>(mut source: S, interval: Duration) -> Self {
         let (tx, rx) = mpsc::channel();
         let (nudge, nudge_rx) = mpsc::channel();
 
@@ -129,17 +137,46 @@ impl Refresher {
             source.snapshot();
             thread::sleep(CPU_BASELINE);
 
+            // Each pass of the outer loop sends one snapshot; the inner loop
+            // waits for a reason to send the next one. While paused there is
+            // no periodic reason: the list is frozen, so the UI withholds
+            // snapshots anyway, and scanning the whole process table for data
+            // nobody will show is pure waste. A `Refresh` pokes through — it
+            // buys exactly one fresh snapshot — and unpausing resumes the
+            // regular cadence. Every exit from the inner loop is a decision
+            // to send.
+            let mut paused = false;
             loop {
                 if tx.send(source.snapshot()).is_err() {
                     return; // the UI is gone
                 }
-                match nudge_rx.recv_timeout(interval) {
-                    Ok(()) => {
-                        // Collapse a burst of nudges into one extra poll.
-                        while nudge_rx.try_recv().is_ok() {}
+                loop {
+                    if paused {
+                        match nudge_rx.recv() {
+                            Ok(Poke::Refresh) => {
+                                while nudge_rx.try_recv().is_ok() {}
+                                break;
+                            }
+                            Ok(Poke::SetPaused(false)) => {
+                                paused = false;
+                                break;
+                            }
+                            Ok(Poke::SetPaused(true)) => {}
+                            Err(_) => return,
+                        }
+                    } else {
+                        match nudge_rx.recv_timeout(interval) {
+                            Ok(Poke::Refresh) => {
+                                // Collapse a burst of nudges into one extra poll.
+                                while nudge_rx.try_recv().is_ok() {}
+                                break;
+                            }
+                            Ok(Poke::SetPaused(true)) => paused = true,
+                            Ok(Poke::SetPaused(false)) => {}
+                            Err(RecvTimeoutError::Timeout) => break,
+                            Err(RecvTimeoutError::Disconnected) => return,
+                        }
                     }
-                    Err(RecvTimeoutError::Timeout) => {}
-                    Err(RecvTimeoutError::Disconnected) => return,
                 }
             }
         });
@@ -166,13 +203,21 @@ impl Refresher {
 
     /// Ask the thread to poll again without waiting out the interval.
     pub fn refresh_now(&self) {
-        let _ = self.nudge.send(());
+        let _ = self.nudge.send(Poke::Refresh);
+    }
+
+    /// Suspend or resume periodic polling. While suspended a `refresh_now`
+    /// still produces exactly one fresh snapshot; a resume starts sweeping
+    /// again immediately.
+    pub fn set_paused(&self, paused: bool) {
+        let _ = self.nudge.send(Poke::SetPaused(paused));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Instant;
 
     fn row(name: &str, cmdline: &str) -> ProcRow {
         ProcRow {
@@ -196,5 +241,68 @@ mod tests {
     #[test]
     fn haystack_is_just_the_name_without_a_command_line() {
         assert_eq!(row("kworker", "").haystack(), "kworker");
+    }
+
+    /// A source that counts its sweeps in the one field a test can read back:
+    /// the row's cpu value is the sweep number.
+    struct SweepCounter {
+        n: u32,
+    }
+
+    impl ProcSource for SweepCounter {
+        fn snapshot(&mut self) -> Vec<ProcRow> {
+            self.n += 1;
+            let mut first = row("counter", "");
+            first.cpu = self.n as f32;
+            vec![first]
+        }
+    }
+
+    /// Poll until `check` holds or a generous deadline passes, so a loaded CI
+    /// machine does not flake on thread scheduling.
+    fn wait_for(mut check: impl FnMut() -> bool) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < deadline {
+            if check() {
+                return true;
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+        check()
+    }
+
+    fn sweep_of(refresher: &Refresher) -> Option<u32> {
+        refresher.latest().map(|rows| rows[0].cpu as u32)
+    }
+
+    #[test]
+    fn pause_stops_the_sweeps_and_a_refresh_poke_still_gets_through() {
+        let refresher = Refresher::spawn(SweepCounter { n: 0 }, Duration::from_millis(10));
+
+        // The startup pair (baseline + first real snapshot) has landed.
+        assert!(wait_for(|| sweep_of(&refresher).is_some()));
+
+        refresher.set_paused(true);
+        // Give the thread time to take the pause, then demand five full
+        // intervals of silence to be sure the periodic sweep has stopped.
+        let quiesced = wait_for(|| {
+            thread::sleep(Duration::from_millis(50));
+            refresher.latest().is_none()
+        });
+        assert!(quiesced, "sweeps continued after pause");
+        let paused_sweep = sweep_of(&refresher);
+
+        // A refresh request buys exactly one fresh snapshot despite the pause.
+        refresher.refresh_now();
+        assert!(wait_for(|| {
+            matches!(sweep_of(&refresher), Some(n) if Some(n) != paused_sweep)
+        }));
+
+        // And unpausing resumes the regular cadence.
+        refresher.set_paused(false);
+        let resumed = sweep_of(&refresher);
+        assert!(wait_for(|| {
+            matches!(sweep_of(&refresher), Some(n) if Some(n) != resumed)
+        }));
     }
 }

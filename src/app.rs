@@ -189,10 +189,16 @@ pub struct App {
 
     nucleo: Nucleo<ProcRow>,
     pid_index: HashMap<Pid, usize>,
+    /// The haystack text handed to the matcher, by pid. The matcher depends on
+    /// nothing else, so when this map is unchanged the next snapshot keeps the
+    /// matcher's state instead of restarting it and re-cloning every row.
+    haystacks: HashMap<Pid, String>,
     last_query: String,
     last_running: bool,
     rescan: bool,
     notify: Arc<AtomicBool>,
+    #[cfg(test)]
+    injections: usize,
 }
 
 impl App {
@@ -226,10 +232,13 @@ impl App {
             auto_confirm: args.yes,
             nucleo,
             pid_index: HashMap::new(),
+            haystacks: HashMap::new(),
             last_query: String::new(),
             last_running: false,
             rescan: false,
             notify,
+            #[cfg(test)]
+            injections: 0,
         }
     }
 
@@ -303,6 +312,13 @@ impl App {
         self.last_running
     }
 
+    /// How many times the matcher has been handed a fresh item set. Only the
+    /// tests need this, to prove that unchanged snapshots skip the rebuild.
+    #[cfg(test)]
+    pub fn injections(&self) -> usize {
+        self.injections
+    }
+
     pub fn set_viewport_rows(&mut self, rows: usize) {
         self.viewport_rows = rows.max(1);
     }
@@ -325,6 +341,12 @@ impl App {
         }
         self.stale_rows = None;
         self.clear_loading();
+        if rows == self.rows {
+            // Identical processes with identical numbers: nothing to re-sort,
+            // re-match, or redraw. The common case on a quiet system, once per
+            // interval instead of once per keystroke.
+            return;
+        }
         self.set_rows(rows);
     }
 
@@ -346,7 +368,20 @@ impl App {
             .enumerate()
             .map(|(index, row)| (row.pid, index))
             .collect();
-        self.inject();
+        // The matcher scores pid + haystack text only. A sweep that changed
+        // just cpu and memory numbers leaves that text untouched, so the
+        // matcher's state — items, scores, boxcar allocations — stays valid.
+        // Rebuilding it here would restart the worker pool and clone every
+        // row into it, once per interval, for nothing.
+        let haystacks: HashMap<Pid, String> = self
+            .rows
+            .iter()
+            .map(|row| (row.pid, row.haystack()))
+            .collect();
+        if haystacks != self.haystacks {
+            self.haystacks = haystacks;
+            self.inject();
+        }
         self.rescan = true;
     }
 
@@ -369,6 +404,10 @@ impl App {
             Normalization::Smart,
             false,
         );
+        #[cfg(test)]
+        {
+            self.injections += 1;
+        }
     }
 
     /// Take a fresh snapshot even though a filter is active.
@@ -913,6 +952,54 @@ mod tests {
         assert!(!app.is_frozen());
         settle(&mut app);
         assert!(visible_names(&app).contains(&"brand-new".to_string()));
+    }
+
+    #[test]
+    fn an_identical_snapshot_is_dropped_entirely() {
+        let mut app = app_with(sample(), &[]);
+        let injections = app.injections();
+        app.ingest(sample());
+        settle(&mut app);
+        // Nothing was rebuilt and nothing was disturbed.
+        assert_eq!(app.injections(), injections);
+        assert_eq!(app.visible_len(), 4);
+        assert_eq!(app.selected_row().unwrap().name, "node");
+    }
+
+    #[test]
+    fn a_snapshot_that_only_changes_numbers_keeps_the_matcher() {
+        let mut app = app_with(sample(), &[]);
+        let injections = app.injections();
+
+        // Same pid, same name and command line, different cpu: the matcher has
+        // nothing to redo, but the new number must be live on screen.
+        let mut bumped = sample();
+        bumped[0].cpu = 50.0; // postgres
+        app.ingest(bumped);
+        settle(&mut app);
+
+        assert_eq!(app.injections(), injections, "text unchanged, no rebuild");
+        let postgres = (0..app.visible_len())
+            .find_map(|i| app.visible_row(i).filter(|r| r.name == "postgres"))
+            .expect("postgres still visible");
+        assert_eq!(postgres.cpu, 50.0);
+    }
+
+    #[test]
+    fn a_text_change_rebuilds_the_matcher() {
+        let mut app = app_with(sample(), &[]);
+        let injections = app.injections();
+
+        let mut renamed = sample();
+        renamed[0].cmdline = "postgres -D /elsewhere".to_string();
+        app.ingest(renamed);
+        settle(&mut app);
+
+        assert_eq!(app.injections(), injections + 1);
+        let postgres = (0..app.visible_len())
+            .find_map(|i| app.visible_row(i).filter(|r| r.name == "postgres"))
+            .expect("postgres still visible");
+        assert!(postgres.cmdline.contains("/elsewhere"));
     }
 
     #[test]

@@ -4,6 +4,22 @@ All notable changes to `ded` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The process scanner now pauses entirely while the list is frozen behind a
+  filter: snapshots were being withheld anyway, so the scan was pure waste.
+  `ctrl-r` still fetches exactly one fresh snapshot through the pause.
+- The default poll interval is 1500 ms, matching btop and htop; `--interval`
+  is unchanged for a faster cadence.
+- Snapshots are much cheaper to absorb. A snapshot identical to the one
+  already on screen is dropped outright, and one that only changes cpu and
+  memory numbers no longer restarts the fuzzy matcher and re-clones every
+  process into it — the matcher is rebuilt only when a process, its name, or
+  its command line actually appears or changes. Most of the per-refresh CPU
+  beyond the system scan itself is gone.
+
 ## [0.0.1] - 2026-12-28
 
 ### Added

@@ -42,6 +42,7 @@ fn event_loop(
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let mut app = App::new(args, Arc::new(AtomicBool::new(false)));
     let mut dirty = true;
+    let mut sweeps_paused = app.is_frozen();
 
     while !app.should_quit() {
         // 1. Input. Poll with a timeout, then drain whatever else is queued so
@@ -102,6 +103,15 @@ fn event_loop(
         if app.tick() {
             dirty = true;
         }
+
+        // 6. While a filter holds the list frozen the UI withholds snapshots,
+        //    so stop paying for them: pause the scanner entirely, and let it
+        //    resume the moment the list is live again.
+        if app.is_frozen() != sweeps_paused {
+            sweeps_paused = app.is_frozen();
+            refresher.set_paused(sweeps_paused);
+        }
+
         if dirty {
             terminal.draw(|frame| ui::draw(frame, &mut app))?;
             dirty = false;
