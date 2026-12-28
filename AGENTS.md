@@ -45,6 +45,9 @@ Layered so the interesting logic is testable with no terminal and no real proces
 
 - `App::check_killable` refuses pid 1, ded's own pid, and a group kill whose group is
   ded's own (`refuses_group_containing_us`).
+- After `Killer::resolve`, a target set containing ded's own pid is refused
+  (`targets_contain_us`) — a `--children` kill of one of ded's ancestors (the shell
+  that launched it) would otherwise take ded down with the tree.
 - TERM first, then escalate to KILL after `--escalate-after` only if still alive
   (`PendingKill::should_escalate`); never escalate twice.
 - `sysinfo`'s `kill_with` returns `None` for an *unsupported signal*, not for a dead

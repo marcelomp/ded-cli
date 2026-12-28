@@ -258,6 +258,20 @@ pub fn descendant_order(children: &HashMap<Pid, Vec<Pid>>, root: Pid) -> Vec<Pid
     order
 }
 
+/// True when a resolved target set would signal `ded` itself.
+///
+/// A `--children` kill of one of `ded`'s ancestors — the shell that launched
+/// it, say — resolves to a tree that includes `ded`, so selecting the
+/// ancestor looks like an ordinary tree kill but would take the tool down
+/// mid-flight. Checked against the resolved targets rather than the selected
+/// pid alone, so it holds no matter how the tree is shaped. The `Group`
+/// scope never resolves to pids and is covered separately by
+/// `refuses_group_containing_us` in the app layer.
+pub fn targets_contain_us(targets: &[KillTarget]) -> bool {
+    let me = KillTarget::Pid(own_pid());
+    targets.contains(&me)
+}
+
 /// The real thing, backed by `sysinfo`.
 pub struct SysinfoKiller {
     system: System,
@@ -575,6 +589,18 @@ mod tests {
     }
 
     #[test]
+    fn a_target_set_that_includes_our_own_pid_is_refused() {
+        let other = Pid::from_u32(7);
+        assert!(!targets_contain_us(&[KillTarget::Pid(other)]));
+        assert!(targets_contain_us(&[
+            KillTarget::Pid(other),
+            KillTarget::Pid(own_pid()),
+        ]));
+        // A group target is not a pid; the group rule covers that case.
+        assert!(!targets_contain_us(&[KillTarget::Group(4242)]));
+    }
+
+    #[test]
     fn children_scope_signals_the_selected_process_last() {
         let mut killer = RecordingKiller::new(true, KillOutcome::Sent);
         let targets = killer.resolve(Pid::from_u32(5), KillScope::Children);
@@ -831,6 +857,41 @@ mod tests {
                     "pid {pid} should be gone after the group kill"
                 );
             }
+        }
+
+        #[test]
+        fn resolving_our_own_parent_as_a_tree_includes_us() {
+            // The scenario behind `targets_contain_us`: `--children` aimed at
+            // ded's own ancestor. The one ancestor this test is guaranteed to
+            // have is the process that launched the test runner; its children
+            // must include us, and the refusal must fire on exactly that set.
+            let mut system = System::new().expect("system");
+            system.refresh_processes_specifics(
+                ProcessesToUpdate::Some(&[own_pid()]),
+                true,
+                ProcessRefreshKind::nothing(),
+            );
+            let Some(parent) = system.process(own_pid()).and_then(|p| p.parent()) else {
+                // Parentage unknown (reparented or the parent already exited);
+                // there is no ancestor to resolve, so there is nothing to assert.
+                return;
+            };
+            if parent == init_pid() {
+                // In a container the test runner may have been reparented to
+                // init; the app layer refuses pid 1 before a resolve happens.
+                return;
+            }
+
+            let mut killer = SysinfoKiller::new().expect("killer");
+            let targets = killer.resolve(parent, KillScope::Children);
+            assert!(
+                targets.contains(&KillTarget::Pid(own_pid())),
+                "our parent's children must include us: {targets:?}"
+            );
+            assert!(
+                targets_contain_us(&targets),
+                "a tree kill of our own ancestor must be refused"
+            );
         }
 
         #[test]

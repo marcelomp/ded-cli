@@ -6,6 +6,11 @@ All notable changes to `ded` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `--children` on an ancestor of `ded` itself (say, the shell that launched it)
+  is now refused instead of signalling a tree that includes `ded`.
+
 ## [0.1.0]
 
 ### Added

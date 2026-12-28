@@ -7,7 +7,7 @@ A terminal UI that lists running processes with a fuzzy filter, so you can find 
 ![Version](https://img.shields.io/badge/version-0.1.0-informational)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-75%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)
 [![CI](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml)
 
 The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge is live once the repository is pushed to `marcelomp/ded-cli`; until then the link 404s.
@@ -121,7 +121,7 @@ With a filter active, results are ranked best-match-first and the top match is s
 - **The list is frozen while a filter is active.** New processes are held back so rows cannot shift under your cursor mid-keystroke; the withheld snapshot is applied the moment you clear the filter. `ctrl-r` overrides this and applies a fresh snapshot immediately.
 - **Escalation.** The default first signal is `SIGTERM`. If the target is still alive `--escalate-after` milliseconds later (2000 by default), `ded` sends `SIGKILL` to the same targets and says so in the status line. Escalation happens at most once, and `--escalate-after 0` turns it off. Nothing escalates if the first signal was not delivered.
 - **Confirmation.** `enter` asks `kill <pid> <name>? [y/N]` before anything is sent. `-y` / `--yes` skips the prompt.
-- **Safety refusals.** `ded` refuses, with an error in the status line, to kill pid 1 (init), to kill itself, and to run a `--group` kill whose process group contains `ded` and the shell that launched it — that last one would take your terminal session down with the target.
+- **Safety refusals.** `ded` refuses, with an error in the status line, to kill pid 1 (init), to kill itself, and to run a `--group` kill whose process group contains `ded` and the shell that launched it — that last one would take your terminal session down with the target. A `--children` kill whose resolved tree reaches `ded` itself (which is what selecting one of `ded`'s ancestors, like the shell that launched it, would do) is refused the same way.
 - **Scope.** The default signals only the selected process. `--children` walks the descendants and signals them deepest-first, with the selected process last, so a tree dies from the leaves up. `--group` sends one `killpg` to the process group.
 - **Permission errors are reported, not swallowed.** A process owned by another user cannot be signalled, and the status line says `permission denied sending TERM — process is owned by another user`.
 - **After a successful kill** the filter is cleared and a fresh snapshot is requested, so the killed row disappears and you are back in front of the full list.
@@ -145,7 +145,7 @@ With a filter active, results are ranked best-match-first and the top match is s
 cargo test
 ```
 
-75 tests pass, covering the filter operators, selection and freezing, the kill rules and refusals, and the real signal paths — a few of them spawn their own `sleep` processes and signal those, never anything they did not start.
+77 tests pass, covering the filter operators, selection and freezing, the kill rules and refusals, and the real signal paths — a few of them spawn their own `sleep` processes and signal those, never anything they did not start.
 
 One test is ignored by default because it prints the rendered layout instead of asserting on it:
 

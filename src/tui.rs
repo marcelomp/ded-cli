@@ -10,7 +10,7 @@ use ratatui::crossterm::event::{self, Event};
 
 use crate::app::{App, Level};
 use crate::cli::Args;
-use crate::kill::{Killer, Sig, SysinfoKiller, dispatch};
+use crate::kill::{Killer, Sig, SysinfoKiller, dispatch, targets_contain_us};
 use crate::proc::{Refresher, SysinfoSource};
 use crate::ui;
 
@@ -69,6 +69,13 @@ fn event_loop(
             if targets.is_empty() {
                 app.set_message(
                     format!("could not determine what to signal for {}", row.label()),
+                    Level::Error,
+                );
+            } else if targets_contain_us(&targets) {
+                // A --children kill of one of ded's ancestors — the shell that
+                // launched it, say — resolves to a tree that includes ded.
+                app.set_message(
+                    "refusing: that process tree contains ded itself",
                     Level::Error,
                 );
             } else {
