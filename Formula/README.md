@@ -52,7 +52,7 @@ too. Until the repository is pushed, you have two honest options.
 #### Option A — run the tool without the formula
 
 ```sh
-cd ~/dev/rip                 # the ded-cli checkout (rename the directory if you like)
+cd ~/dev/ded-cli             # the ded-cli checkout
 cargo install --path . --locked
 ```
 
@@ -69,10 +69,10 @@ including a local path, so the project checkout can be tapped directly. Git
 needs at least one commit to clone, so commit first.
 
 ```sh
-cd ~/dev/rip
+cd ~/dev/ded-cli
 git add -A && git commit -m "chore: initial commit"   # git clone needs a commit
 
-brew tap marcelomp/ded-cli ~/dev/rip
+brew tap marcelomp/ded-cli ~/dev/ded-cli
 ```
 
 Now edit the **tapped copy** — not this repository's file — and replace its
