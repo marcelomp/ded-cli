@@ -26,17 +26,17 @@ class Ded < Formula
   # ── Stable (released) source ───────────────────────────────────────────────
   #
   # This URL assumes the repository is pushed to GitHub as `marcelomp/ded-cli`
-  # and released with a tag `v0.1.0`, matching the `version` in Cargo.toml. If
+  # and released with a tag `v0.0.1`, matching the `version` in Cargo.toml. If
   # you tag without the `v`, change this URL to match — the formula's own
   # `version` is derived from the tag in this URL, so the two must agree.
-  url "https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.1.0.tar.gz"
+  url "https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.0.1.tar.gz"
 
   # PLACEHOLDER: a real digest cannot exist until the tag is pushed, so this
   # is 64 zeros and `brew install` (stable) will refuse it until replaced.
   # Homebrew will tell you the correct value when it rejects this one, or
   # compute it yourself after pushing the tag:
   #
-  #   curl -fsSL https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256
+  #   curl -fsSL https://github.com/marcelomp/ded-cli/archive/refs/tags/v0.0.1.tar.gz | shasum -a 256
   #
   # Paste the resulting 64 hex digits here, replacing the zeros.
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
@@ -93,7 +93,7 @@ class Ded < Formula
     # terminal and `HOME` points at a throwaway directory.
 
     # `ded --version` prints the crate name and version from Cargo.toml, e.g.
-    # "ded 0.1.0". The shape is matched rather than interpolating the formula's
+    # "ded 0.0.1". The shape is matched rather than interpolating the formula's
     # own `version`, because the two disagree on a --HEAD build: Homebrew's head
     # spec has the literal version "HEAD" (that is why head installs live in
     # `Cellar/ded/HEAD`), so `"ded #{version}"` would expect "ded HEAD" while

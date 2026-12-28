@@ -4,7 +4,7 @@ A terminal UI that lists running processes with a fuzzy filter, so you can find 
 
 ![Language](https://img.shields.io/badge/language-Rust-orange?logo=rust&logoColor=white)
 ![Edition](https://img.shields.io/badge/edition-2024-blue)
-![Version](https://img.shields.io/badge/version-0.1.0-informational)
+![Version](https://img.shields.io/badge/version-0.0.1-informational)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)

@@ -9,7 +9,7 @@
 # `arch`, `version` and `release` are expanded from the environment by nfpm
 # (Config.expandEnvVars in nfpm.go), which is how this file stays a single source
 # of truth with Cargo.toml: the build script reads `version` out of Cargo.toml and
-# exports it as RIP_VERSION. Running nfpm by hand therefore needs the same
+# exports it as DED_VERSION. Running nfpm by hand therefore needs the same
 # variables set — otherwise these fields expand to the empty string and nfpm
 # fails with "version is required". See packaging/README.md.
 #
@@ -25,17 +25,17 @@ name: "ded"
 #   amd64 -> amd64  (deb) / x86_64  (rpm)
 #   arm64 -> arm64  (deb) / aarch64 (rpm)
 # so one value here is correct for both packages.
-arch: "${RIP_ARCH}"
+arch: "${DED_ARCH}"
 
 platform: "linux"
 
 # Comes from [package] version in Cargo.toml via the build script.
-version: "${RIP_VERSION}"
+version: "${DED_VERSION}"
 
 # Packaging revision, not the upstream version: bump it when this file or the
 # build recipe changes without Cargo.toml's version changing. It is the "-1" in
 # ded_0.1.0-1_amd64.deb and the "-1" in ded-0.1.0-1.x86_64.rpm.
-release: "${RIP_RELEASE}"
+release: "${DED_RELEASE}"
 
 # Debian only. `utils` is a real Debian section ("Utilities").
 section: "utils"
@@ -76,9 +76,9 @@ license: "MIT"
 
 contents:
   # FHS location for a binary installed outside the distro package manager.
-  # `expand: true` lets nfpm expand ${RIP_BIN} in `src`; the build script points
+  # `expand: true` lets nfpm expand ${DED_BIN} in `src`; the build script points
   # it at an absolute path so this works from any working directory.
-  - src: "${RIP_BIN}"
+  - src: "${DED_BIN}"
     dst: /usr/bin/ded
     expand: true
     file_info:
@@ -88,7 +88,7 @@ contents:
 
   # The license text, shipped inside both packages. On RPM it is packed with
   # the %license flag; on Debian it lands where a license file belongs.
-  - src: "${RIP_LICENSE}"
+  - src: "${DED_LICENSE}"
     dst: /usr/share/licenses/ded/LICENSE
     type: license
     expand: true

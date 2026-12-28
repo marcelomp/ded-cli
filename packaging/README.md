@@ -70,8 +70,8 @@ That builds `target/release/ded`, runs `ded --version` as a smoke check, then
 writes both packages to `target/packages/`:
 
 ```
-target/packages/ded_0.1.0-1_amd64.deb
-target/packages/ded-0.1.0-1.x86_64.rpm
+target/packages/ded_0.0.1-1_amd64.deb
+target/packages/ded-0.0.1-1.x86_64.rpm
 ```
 
 `target/` is already in `.gitignore`, so these are not committed.
@@ -88,8 +88,8 @@ The architecture defaults to the host. `--arch` takes nfpm's Go names (`amd64`,
 `arm64`); nfpm translates them per format itself, so `amd64` becomes `amd64` in
 the `.deb` and `x86_64` in the `.rpm`.
 
-`RIP_RELEASE` sets the packaging revision (default `1`), the `-1` in
-`ded_0.1.0-1_amd64.deb`. Bump it when the recipe changes but the version in
+`DED_RELEASE` sets the packaging revision (default `1`), the `-1` in
+`ded_0.0.1-1_amd64.deb`. Bump it when the recipe changes but the version in
 `Cargo.toml` does not.
 
 Note the crate/binary split: the crate is `ded-cli` and the command is `ded`
@@ -118,9 +118,9 @@ trouble.
 ```sh
 version="$(awk '/^\[package\]/{p=1;next} /^\[/{p=0} p&&/^[[:space:]]*version[[:space:]]*=/{gsub(/[^0-9.]/,"");print;exit}' Cargo.toml)"
 
-RIP_VERSION="$version" RIP_ARCH=amd64 RIP_RELEASE=1 \
-  RIP_BIN="$PWD/target/release/ded" \
-  RIP_LICENSE="$PWD/LICENSE" \
+DED_VERSION="$version" DED_ARCH=amd64 DED_RELEASE=1 \
+  DED_BIN="$PWD/target/release/ded" \
+  DED_LICENSE="$PWD/LICENSE" \
   nfpm package --config packaging/nfpm.yaml --packager deb --target target/packages
 ```
 
@@ -131,13 +131,13 @@ the short forms of `--config`, `--packager` and `--target`.
 
 ```sh
 # Debian: file list, then the control file
-dpkg-deb -c target/packages/ded_0.1.0-1_amd64.deb
-dpkg-deb -I target/packages/ded_0.1.0-1_amd64.deb
+dpkg-deb -c target/packages/ded_0.0.1-1_amd64.deb
+dpkg-deb -I target/packages/ded_0.0.1-1_amd64.deb
 
 # RPM: file list, then the header (name, version, license, requires, vendor)
-rpm -qlp target/packages/ded-0.1.0-1.x86_64.rpm
-rpm -qip target/packages/ded-0.1.0-1.x86_64.rpm
-rpm -qpR target/packages/ded-0.1.0-1.x86_64.rpm    # just the requires
+rpm -qlp target/packages/ded-0.0.1-1.x86_64.rpm
+rpm -qip target/packages/ded-0.0.1-1.x86_64.rpm
+rpm -qpR target/packages/ded-0.0.1-1.x86_64.rpm    # just the requires
 ```
 
 `dpkg-deb -c` prints one line per path with its mode and size; the two that
@@ -150,15 +150,15 @@ nfpm computes for you.
 
 ```sh
 # Debian / Ubuntu
-sudo apt install ./target/packages/ded_0.1.0-1_amd64.deb
+sudo apt install ./target/packages/ded_0.0.1-1_amd64.deb
 #   apt resolves the libc6 dependency; dpkg -i does not, and will leave the
 #   package unconfigured if a dependency is missing.
 
 # Fedora / RHEL
-sudo dnf install ./target/packages/ded-0.1.0-1.x86_64.rpm
+sudo dnf install ./target/packages/ded-0.0.1-1.x86_64.rpm
 
 # then
-ded --version      # expect: ded 0.1.0
+ded --version      # expect: ded 0.0.1
 ded --help
 ```
 

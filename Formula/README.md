@@ -16,7 +16,7 @@ formula cannot be known yet. Everything else is filled in:
 | Field | State | What it needs |
 | --- | --- | --- |
 | `homepage` | `https://github.com/marcelomp/ded-cli` | Real. Push the repository to `marcelomp/ded-cli`, or edit this and the `url` if the repo lands elsewhere. |
-| `url` | `.../archive/refs/tags/v0.1.0.tar.gz` | Real once the tag `v0.1.0` (matching `version` in `Cargo.toml`) is pushed. |
+| `url` | `.../archive/refs/tags/v0.0.1.tar.gz` | Real once the tag `v0.0.1` (matching `version` in `Cargo.toml`) is pushed. |
 | `sha256` | 64 zeros | **Still a placeholder.** A digest cannot exist before the tag is pushed. See "Bumping" for the exact command. |
 | `license` | `"MIT"` | Resolved — `LICENSE` is committed and `Cargo.toml` declares `license = "MIT"`. |
 | `head` | `.../ded-cli.git`, `branch: "main"` | Real. The default branch is `main`. |
@@ -122,17 +122,17 @@ brew install --HEAD marcelomp/homebrew-ded/ded
 ### After the push — the normal route
 
 ```sh
-brew tap marcelomp/ded-cli                 # clones github.com/marcelomp/homebrew-ded
-brew install marcelomp/ded-cli/ded         # after a real release with a real sha256
-brew install --HEAD marcelomp/ded-cli/ded  # or straight from the default branch
+brew tap marcelomp/ded                     # clones github.com/marcelomp/homebrew-ded
+brew install marcelomp/ded/ded             # after a real release with a real sha256
+brew install --HEAD marcelomp/ded/ded      # or straight from the default branch
 ```
 
-Installing with the **fully-qualified** name (`marcelomp/ded-cli/ded`) trusts
+Installing with the **fully-qualified** name (`marcelomp/ded/ded`) trusts
 that one formula automatically. Installing by the short name from a third-party
 tap does not, and needs a one-off:
 
 ```sh
-brew trust --formula marcelomp/ded-cli/ded
+brew trust --formula marcelomp/ded/ded
 brew install ded
 ```
 

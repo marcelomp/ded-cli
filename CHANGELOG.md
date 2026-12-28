@@ -4,14 +4,7 @@ All notable changes to `ded` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Fixed
-
-- `--children` on an ancestor of `ded` itself (say, the shell that launched it)
-  is now refused instead of signalling a tree that includes `ded`.
-
-## [0.1.0]
+## [0.0.1] - 2026-12-28
 
 ### Added
 
@@ -31,3 +24,8 @@ All notable changes to `ded` are documented here. The format follows
   gone and print what was killed on the normal terminal.
 - `--interval` polling floor of 50 ms; refresh-on-demand with `ctrl-r`.
 - Homebrew formula and nfpm config producing `.deb` and `.rpm` packages.
+
+### Fixed
+
+- `--children` on an ancestor of `ded` itself (say, the shell that launched it)
+  is now refused instead of signalling a tree that includes `ded`.

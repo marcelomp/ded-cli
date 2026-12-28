@@ -16,7 +16,7 @@ root_dir="$(cd -- "$script_dir/.." && pwd)"
 
 # Packaging revision. Bump this when the recipe or packaging/nfpm.yaml changes
 # without Cargo.toml's version changing. Not the upstream version.
-release="${RIP_RELEASE:-1}"
+release="${DED_RELEASE:-1}"
 
 target_dir="${CARGO_TARGET_DIR:-$root_dir/target}"
 out_dir="$target_dir/packages"
@@ -192,7 +192,7 @@ version="$(cargo_field version)"
 if [ -z "$version" ]; then
   die "could not read a literal version from [package] in $manifest.
 If it uses 'version.workspace = true', read the version from the workspace root
-Cargo.toml and set RIP_VERSION yourself before running nfpm."
+Cargo.toml and set DED_VERSION yourself before running nfpm."
 fi
 
 case "$version" in
@@ -248,11 +248,11 @@ esac
 
 mkdir -p "$out_dir"
 
-export RIP_VERSION="$version"
-export RIP_ARCH="$arch"
-export RIP_RELEASE="$release"
-export RIP_BIN="$bin"
-export RIP_LICENSE="$license"
+export DED_VERSION="$version"
+export DED_ARCH="$arch"
+export DED_RELEASE="$release"
+export DED_BIN="$bin"
+export DED_LICENSE="$license"
 
 printf 'packaging %s-%s-%s for %s...\n' "$pkg_name" "$version" "$release" "$arch"
 nfpm package --config "$config" --packager deb --target "$out_dir"
