@@ -5,9 +5,10 @@
 //! renders it. That keeps the interesting behaviour — selection, freezing,
 //! confirmation, refusals — testable without a real process.
 
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
 use std::time::{Duration, Instant};
 
 use nucleo::pattern::{CaseMatching, Normalization};
@@ -121,19 +122,85 @@ impl FilterField {
     }
 }
 
-/// Busiest first: the process you usually want to kill is the one eating the
-/// machine, so it is already selected before you type anything. Ties break on
-/// memory and then pid so the order is stable between refreshes.
-///
-/// This lives here rather than in the source because display order is the
-/// App's business — a source may hand over rows in any order.
-fn sort_for_display(rows: &mut [ProcRow]) {
+/// Which column the list is ordered by. One variant per table column, so a
+/// header click maps onto the sort one-to-one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortColumn {
+    Pid,
+    Name,
+    User,
+    Cpu,
+    Mem,
+    Cmd,
+}
+
+impl SortColumn {
+    /// The direction a column starts with when first clicked: numbers lead
+    /// with the busiest end, text with the alphabet.
+    fn default_dir(self) -> SortDir {
+        match self {
+            SortColumn::Cpu | SortColumn::Mem => SortDir::Desc,
+            SortColumn::Pid | SortColumn::Name | SortColumn::User | SortColumn::Cmd => SortDir::Asc,
+        }
+    }
+}
+
+/// The direction a sort runs in; the sorted header shows it as an arrow.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortDir {
+    Asc,
+    Desc,
+}
+
+impl SortDir {
+    fn toggled(self) -> SortDir {
+        match self {
+            SortDir::Asc => SortDir::Desc,
+            SortDir::Desc => SortDir::Asc,
+        }
+    }
+
+    /// The glyph the sorted header carries.
+    pub fn arrow(self) -> &'static str {
+        match self {
+            SortDir::Asc => "▲",
+            SortDir::Desc => "▼",
+        }
+    }
+}
+
+/// Order rows by the chosen column — busiest-first for numbers, alphabetical
+/// for text — with memory and then pid as tiebreaks so the order never
+/// jitters between refreshes. This lives here rather than in the source
+/// because display order is the App's business — a source may hand over rows
+/// in any order.
+fn sort_for_display(rows: &mut [ProcRow], column: SortColumn, dir: SortDir) {
     rows.sort_by(|a, b| {
-        b.cpu
-            .total_cmp(&a.cpu)
+        let order = match column {
+            SortColumn::Pid => a.pid.as_u32().cmp(&b.pid.as_u32()),
+            SortColumn::Name => cmp_insensitive(&a.name, &b.name),
+            SortColumn::User => cmp_insensitive(&a.user, &b.user),
+            SortColumn::Cpu => a.cpu.total_cmp(&b.cpu),
+            SortColumn::Mem => a.mem_bytes.cmp(&b.mem_bytes),
+            SortColumn::Cmd => cmp_insensitive(&a.cmdline, &b.cmdline),
+        };
+        let order = if dir == SortDir::Desc {
+            order.reverse()
+        } else {
+            order
+        };
+        order
             .then_with(|| b.mem_bytes.cmp(&a.mem_bytes))
             .then_with(|| a.pid.as_u32().cmp(&b.pid.as_u32()))
     });
+}
+
+/// Case-insensitive ordering for the text columns, without allocating a
+/// lowercased copy per comparison.
+fn cmp_insensitive(a: &str, b: &str) -> Ordering {
+    a.chars()
+        .flat_map(char::to_lowercase)
+        .cmp(b.chars().flat_map(char::to_lowercase))
 }
 
 /// True when a group kill would signal our own process group, which contains
@@ -181,6 +248,13 @@ pub struct App {
 
     /// The number of body rows the table last had, for pageup/pagedown.
     viewport_rows: usize,
+    /// Index of the first visible row, as the table last rendered it. Set by
+    /// the UI during draw, so a body click can map to the row it landed on.
+    scroll_offset: usize,
+
+    /// What the list is ordered by; busiest-first until a header is clicked.
+    sort_column: SortColumn,
+    sort_dir: SortDir,
 
     scope: KillScope,
     first_signal: Sig,
@@ -205,7 +279,7 @@ impl App {
     pub fn new(args: &Args, notify: Arc<AtomicBool>) -> Self {
         let flag = Arc::clone(&notify);
         let on_change: Arc<dyn Fn() + Sync + Send> = Arc::new(move || {
-            flag.store(true, Ordering::Relaxed);
+            flag.store(true, AtomicOrdering::Relaxed);
         });
         let nucleo = Nucleo::new(Config::DEFAULT, on_change, None, HAYSTACK_COLUMNS);
 
@@ -226,6 +300,9 @@ impl App {
             stale_rows: None,
             loading: true,
             viewport_rows: DEFAULT_PAGE,
+            scroll_offset: 0,
+            sort_column: SortColumn::Cpu,
+            sort_dir: SortDir::Desc,
             scope: args.scope(),
             first_signal: args.signal,
             escalate_after: args.escalate_after(),
@@ -323,6 +400,69 @@ impl App {
         self.viewport_rows = rows.max(1);
     }
 
+    /// The index of the first visible row, as the table last rendered it.
+    pub fn scroll_offset(&self) -> usize {
+        self.scroll_offset
+    }
+
+    /// Called by the UI with the table's scroll offset after a draw.
+    pub fn set_scroll_offset(&mut self, offset: usize) {
+        self.scroll_offset = offset;
+    }
+
+    /// The current display sort, for the header arrows.
+    pub fn sort(&self) -> (SortColumn, SortDir) {
+        (self.sort_column, self.sort_dir)
+    }
+
+    /// Sort by a clicked column. A new column starts in its default
+    /// direction; clicking the sorted column again flips it. Ignored while a
+    /// kill confirmation is up: that prompt is modal, and reordering the list
+    /// underneath a y/N answer invites a mistake.
+    pub fn on_header_click(&mut self, column: SortColumn) {
+        if self.confirm.is_some() {
+            return;
+        }
+        if self.sort_column == column {
+            self.sort_dir = self.sort_dir.toggled();
+        } else {
+            self.sort_column = column;
+            self.sort_dir = column.default_dir();
+        }
+        self.resort();
+    }
+
+    /// Back to busiest-first — the order the list opens with.
+    pub fn reset_sort(&mut self) {
+        if self.confirm.is_some() {
+            return;
+        }
+        self.sort_column = SortColumn::Cpu;
+        self.sort_dir = SortDir::Desc;
+        self.resort();
+    }
+
+    /// Re-apply the current sort and let the view rebuild.
+    fn resort(&mut self) {
+        sort_for_display(&mut self.rows, self.sort_column, self.sort_dir);
+        self.pid_index = self
+            .rows
+            .iter()
+            .enumerate()
+            .map(|(index, row)| (row.pid, index))
+            .collect();
+        self.rescan = true;
+    }
+
+    /// Select the row a body click landed on, by index into the visible list.
+    /// Out of range — the click was below the last row — does nothing.
+    pub fn select_visible(&mut self, index: usize) {
+        if self.confirm.is_some() || index >= self.visible.len() {
+            return;
+        }
+        self.selected = index;
+    }
+
     pub fn set_message(&mut self, text: impl Into<String>, level: Level) {
         self.message = Some((text.into(), level));
     }
@@ -361,13 +501,7 @@ impl App {
 
     fn set_rows(&mut self, rows: Vec<ProcRow>) {
         self.rows = rows;
-        sort_for_display(&mut self.rows);
-        self.pid_index = self
-            .rows
-            .iter()
-            .enumerate()
-            .map(|(index, row)| (row.pid, index))
-            .collect();
+        self.resort();
         // The matcher scores pid + haystack text only. A sweep that changed
         // just cpu and memory numbers leaves that text untouched, so the
         // matcher's state — items, scores, boxcar allocations — stays valid.
@@ -522,7 +656,7 @@ impl App {
     pub fn tick(&mut self) -> bool {
         let status = self.nucleo.tick(TICK_TIMEOUT_MS);
         self.last_running = status.running;
-        let notified = self.notify.swap(false, Ordering::Relaxed);
+        let notified = self.notify.swap(false, AtomicOrdering::Relaxed);
         let stale = self.rescan;
         if status.changed || stale {
             self.refresh_visible();
@@ -560,6 +694,7 @@ impl App {
             KeyCode::Char('c') if ctrl => self.should_quit = true,
             KeyCode::Char('u') if ctrl => self.query.clear(),
             KeyCode::Char('r') if ctrl => self.request_forced_refresh(),
+            KeyCode::Char('s') if ctrl => self.reset_sort(),
             KeyCode::Char('p') if ctrl => self.move_selection(-1),
             KeyCode::Char('n') if ctrl => self.move_selection(1),
             KeyCode::Up => self.move_selection(-1),
@@ -586,8 +721,10 @@ impl App {
         self.sync_query();
     }
 
-    fn move_selection(&mut self, delta: isize) {
-        if self.visible.is_empty() {
+    /// Move the selection by `delta` rows. The mouse wheel scrolls through
+    /// here too, which is why it is reachable from the event loop.
+    pub fn move_selection(&mut self, delta: isize) {
+        if self.confirm.is_some() || self.visible.is_empty() {
             return;
         }
         let last = self.visible.len() as isize - 1;
@@ -808,6 +945,12 @@ mod tests {
             .collect()
     }
 
+    fn visible_pids(app: &App) -> Vec<u32> {
+        (0..app.visible_len())
+            .filter_map(|i| app.visible_row(i).map(|r| r.pid.as_u32()))
+            .collect()
+    }
+
     fn sent(count: usize) -> Dispatch {
         Dispatch {
             sent: count,
@@ -902,6 +1045,121 @@ mod tests {
         ];
         let app = app_with(tied, &[]);
         assert_eq!(visible_names(&app), ["large", "small"]);
+    }
+
+    #[test]
+    fn clicking_a_header_sorts_and_clicking_again_flips() {
+        let mut app = app_with(sample(), &[]);
+        app.on_header_click(SortColumn::Pid);
+        settle(&mut app);
+        assert_eq!(app.sort(), (SortColumn::Pid, SortDir::Asc));
+        assert_eq!(visible_pids(&app), [10, 11, 12, 13]);
+
+        app.on_header_click(SortColumn::Pid);
+        settle(&mut app);
+        assert_eq!(app.sort(), (SortColumn::Pid, SortDir::Desc));
+        assert_eq!(visible_pids(&app), [13, 12, 11, 10]);
+    }
+
+    #[test]
+    fn clicking_a_new_column_starts_in_its_default_direction() {
+        let mut app = app_with(sample(), &[]);
+        app.on_header_click(SortColumn::Pid);
+        app.on_header_click(SortColumn::Name);
+        settle(&mut app);
+        // Text leads with the alphabet.
+        assert_eq!(app.sort(), (SortColumn::Name, SortDir::Asc));
+        assert_eq!(visible_names(&app), ["node", "postgres", "sleep", "sshd"]);
+
+        // Numbers lead with the busiest end, which is the opening order here.
+        app.on_header_click(SortColumn::Cpu);
+        settle(&mut app);
+        assert_eq!(app.sort(), (SortColumn::Cpu, SortDir::Desc));
+        assert_eq!(visible_names(&app), ["node", "postgres", "sleep", "sshd"]);
+
+        // The comparison is case-insensitive: names differing only in case
+        // sort together rather than by code point.
+        let mixed = vec![row(1, "NODE", "node", 1.0), row(2, "apple", "apple", 2.0)];
+        let mut app = app_with(mixed, &[]);
+        app.on_header_click(SortColumn::Name);
+        settle(&mut app);
+        assert_eq!(visible_names(&app), ["apple", "NODE"]);
+    }
+
+    #[test]
+    fn the_mem_column_sorts_by_memory() {
+        let mut app = app_with(sample(), &[]);
+        let mut rows = sample();
+        // sample() order: postgres(10), node(11), sleep(12), sshd(13).
+        rows[0].mem_bytes = 100; // postgres
+        rows[1].mem_bytes = 300; // node
+        rows[2].mem_bytes = 200; // sleep
+        rows[3].mem_bytes = 50; // sshd
+        app.ingest(rows);
+        settle(&mut app);
+
+        app.on_header_click(SortColumn::Mem);
+        settle(&mut app);
+        assert_eq!(visible_pids(&app), [11, 12, 10, 13]); // biggest first
+
+        app.on_header_click(SortColumn::Mem);
+        settle(&mut app);
+        assert_eq!(visible_pids(&app), [13, 10, 12, 11]); // smallest first
+    }
+
+    #[test]
+    fn ctrl_s_resets_the_sort_to_busiest_first() {
+        let mut app = app_with(sample(), &[]);
+        app.on_header_click(SortColumn::Name);
+        press_ctrl(&mut app, 's');
+        assert_eq!(app.sort(), (SortColumn::Cpu, SortDir::Desc));
+        assert_eq!(visible_names(&app), ["node", "postgres", "sleep", "sshd"]);
+    }
+
+    #[test]
+    fn the_sort_survives_a_new_snapshot() {
+        let mut app = app_with(sample(), &[]);
+        app.on_header_click(SortColumn::Pid);
+        settle(&mut app);
+
+        // sshd (13) becomes the busiest process, but the list stays in pid
+        // order rather than snapping back to busiest-first.
+        let mut fresh = sample();
+        fresh[3].cpu = 99.9;
+        app.ingest(fresh);
+        settle(&mut app);
+        assert_eq!(visible_pids(&app), [10, 11, 12, 13]);
+    }
+
+    #[test]
+    fn a_negation_query_keeps_following_the_display_sort() {
+        // cpu desc would be bb, aa, dd, cc; the alphabet says aa, bb, cc, dd.
+        let rows = vec![
+            row(1, "aa", "aa", 30.0),
+            row(2, "bb", "bb", 90.0),
+            row(3, "cc", "cc", 10.0),
+            row(4, "dd", "dd", 20.0),
+        ];
+        let mut app = app_with(rows, &[]);
+        type_query(&mut app, "!bb");
+        assert_eq!(visible_names(&app), ["aa", "dd", "cc"]); // cpu desc
+
+        app.on_header_click(SortColumn::Name);
+        settle(&mut app);
+        assert_eq!(visible_names(&app), ["aa", "cc", "dd"]); // the alphabet
+    }
+
+    #[test]
+    fn clicks_and_selection_are_ignored_while_a_kill_is_being_confirmed() {
+        let mut app = app_with(sample(), &[]);
+        app.on_header_click(SortColumn::Pid);
+        settle(&mut app);
+        press(&mut app, KeyCode::Enter); // confirm for the selected row
+
+        app.on_header_click(SortColumn::Name); // must be ignored
+        app.select_visible(0); // must be ignored
+        assert_eq!(app.sort(), (SortColumn::Pid, SortDir::Asc));
+        assert!(app.confirm_label().is_some(), "the prompt stays up");
     }
 
     #[test]

@@ -1,12 +1,17 @@
 //! Terminal setup and the event loop.
 
 use std::io;
+use std::io::stdout;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use ratatui::DefaultTerminal;
-use ratatui::crossterm::event::{self, Event};
+use ratatui::crossterm::event::{
+    self, DisableMouseCapture, EnableMouseCapture, Event, MouseButton, MouseEvent, MouseEventKind,
+};
+use ratatui::crossterm::execute;
+use ratatui::layout::Rect;
 
 use crate::app::{App, Level};
 use crate::cli::Args;
@@ -29,7 +34,14 @@ pub fn run(args: &Args) -> Result<Option<String>, Box<dyn std::error::Error>> {
     // `ratatui::init` installs a panic hook that restores the terminal, so a
     // panic anywhere below cannot leave the shell in raw mode.
     let terminal = ratatui::init();
+    // Capturing the mouse is what makes header clicks possible at all. It
+    // also means the terminal hands ded every click and wheel tick instead of
+    // scrolling the scrollback — which is why the wheel moves the selection.
+    // Release it on every exit path, including errors, before the terminal
+    // itself is restored.
+    let _ = execute!(stdout(), EnableMouseCapture);
     let result = event_loop(terminal, &mut killer, &refresher, args);
+    let _ = execute!(stdout(), DisableMouseCapture);
     ratatui::restore();
     result
 }
@@ -43,14 +55,17 @@ fn event_loop(
     let mut app = App::new(args, Arc::new(AtomicBool::new(false)));
     let mut dirty = true;
     let mut sweeps_paused = app.is_frozen();
+    // Where the last frame was drawn, so mouse clicks can be mapped to what
+    // they visually landed on. Written by the draw call itself.
+    let mut frame_area = Rect::ZERO;
 
     while !app.should_quit() {
         // 1. Input. Poll with a timeout, then drain whatever else is queued so
         //    a burst of keystrokes is handled in one pass.
         if event::poll(Duration::from_millis(POLL_MS))? {
-            handle_events(&mut app)?;
+            handle_events(&mut app, frame_area, event::read()?)?;
             while event::poll(Duration::ZERO)? {
-                handle_events(&mut app)?;
+                handle_events(&mut app, frame_area, event::read()?)?;
             }
             dirty = true;
         }
@@ -113,7 +128,10 @@ fn event_loop(
         }
 
         if dirty {
-            terminal.draw(|frame| ui::draw(frame, &mut app))?;
+            terminal.draw(|frame| {
+                frame_area = frame.area();
+                ui::draw(frame, &mut app);
+            })?;
             dirty = false;
         }
     }
@@ -121,9 +139,29 @@ fn event_loop(
     Ok(app.take_farewell())
 }
 
-fn handle_events(app: &mut App) -> io::Result<()> {
-    if let Event::Key(key) = event::read()? {
-        app.on_key(key);
+fn handle_events(app: &mut App, area: Rect, event: Event) -> io::Result<()> {
+    match event {
+        Event::Key(key) => app.on_key(key),
+        Event::Mouse(mouse) => handle_mouse(app, area, mouse),
+        _ => {}
     }
     Ok(())
+}
+
+/// Mouse input. With capture on, the terminal gives ded every click and wheel
+/// tick: headers sort, rows select, the wheel moves the selection. Anything
+/// else — drags, releases, motion — is ignored.
+fn handle_mouse(app: &mut App, area: Rect, mouse: MouseEvent) {
+    match mouse.kind {
+        MouseEventKind::Down(MouseButton::Left) => {
+            if let Some(column) = ui::header_column_at(app, area, mouse.column, mouse.row) {
+                app.on_header_click(column);
+            } else if let Some(index) = ui::body_row_at(app, area, mouse.column, mouse.row) {
+                app.select_visible(index);
+            }
+        }
+        MouseEventKind::ScrollUp => app.move_selection(-1),
+        MouseEventKind::ScrollDown => app.move_selection(1),
+        _ => {}
+    }
 }

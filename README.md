@@ -7,7 +7,7 @@ A terminal UI that lists running processes with a fuzzy filter, so you can find 
 ![Version](https://img.shields.io/badge/version-0.0.1-informational)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-81%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-91%20passing-brightgreen)
 [![CI](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml)
 
 The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge is live once the repository is pushed to `marcelomp/ded-cli`; until then the link 404s.
@@ -30,7 +30,7 @@ ded
 
 ### Homebrew (macOS)
 
-A formula lives at [`Formula/ded.rb`](Formula/ded.rb), but it is **not installable yet**: the project has no git remote and no tags, so the formula's `sha256` is still a placeholder. Once the repository is pushed and tagged, `brew tap marcelomp/ded && brew install marcelomp/ded/ded` will work; see [`Formula/README.md`](Formula/README.md) for the one placeholder that needs filling in, the local-tap workflow for testing the formula today, and how to bump it on a release. Until then, `cargo install --path . --locked` above is the way to get `ded` on your PATH.
+A formula lives at [`Formula/ded.rb`](Formula/ded.rb). The repository is pushed and tagged (`v0.0.1`) and the formula's `sha256` is filled in, but the GitHub repositories are **private for now**, and Homebrew's fetch is unauthenticated — so `brew tap marcelomp/ded && brew install marcelomp/ded/ded` starts working the day the repositories are made public. Until then, see [`Formula/README.md`](Formula/README.md) for the local-tap workflow that exercises the formula today, and how to bump it on a release. Either way, `cargo install --path . --locked` above is the way to get `ded` on your PATH right now.
 
 ### Linux packages (.deb, .rpm)
 
@@ -45,6 +45,8 @@ These are **not built or published** yet — they must be built from a Linux ELF
 ## Usage
 
 Run `ded` with no arguments and the whole process table appears, sorted busiest first, with the filter line at the bottom. Type to narrow the list, move the selection with the arrow keys, and press enter to kill what is selected.
+
+Click a column header to sort by it — clicking the sorted header again flips the direction, and the header shows an `▲`/`▼` arrow. `ctrl-s` resets to busiest-first. The mouse also selects rows and scrolls the list.
 
 ```text
 $ ded

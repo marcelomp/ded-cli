@@ -6,6 +6,14 @@ All notable changes to `ded` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Column sorting. Click a column header to sort by it — numbers lead with the
+  busiest end, text with the alphabet; clicking the sorted header again flips
+  the direction, and the header carries an `▲`/`▼` showing it. `ctrl-s`
+  resets to busiest-first. The mouse is captured while the interface runs:
+  clicks select rows, the wheel scrolls the selection.
+
 ### Changed
 
 - The process scanner now pauses entirely while the list is frozen behind a

@@ -14,9 +14,14 @@ Keys:
   backspace / delete           edit the filter
   ctrl-u                       clear the filter
   ctrl-r                       refresh now (works while the list is frozen)
+  ctrl-s                       reset the sort to busiest-first
   enter                        kill the selected process
   esc                          clear the filter, or quit when it is empty
   ctrl-c                       quit
+
+Mouse:
+  click a column header to sort by it; click it again to flip the direction
+  click a row to select it; the wheel moves the selection
 
 The filter searches the process name and its full command line. Space-separated
 words must all match, so `server node` finds the node process running server.js.

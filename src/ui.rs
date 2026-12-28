@@ -6,7 +6,7 @@
 //! small terminal so the process list keeps as much room as possible.
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::layout::{Constraint, Flex, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
@@ -14,7 +14,7 @@ use ratatui::widgets::{
     ScrollbarState, Table, TableState,
 };
 
-use crate::app::{App, Level};
+use crate::app::{App, Level, SortColumn, SortDir};
 use crate::proc::ProcRow;
 
 /// Used for the things that are alive: the prompt, the header, the keys.
@@ -44,11 +44,12 @@ const MIN_WIDTH_FOR_MEM: u16 = 60;
 /// The cheapest way to make a terminal look busy is to fill it with chrome.
 /// These hints are the only thing that should ever appear when nothing is
 /// happening.
-const HINTS: [(&str, &str); 5] = [
+const HINTS: [(&str, &str); 6] = [
     ("↑↓", "select"),
     ("enter", "kill"),
     ("esc", "clear"),
     ("^R", "refresh"),
+    ("^S", "reset sort"),
     ("^C", "quit"),
 ];
 
@@ -152,7 +153,7 @@ fn draw_table(frame: &mut Frame, app: &mut App, area: Rect, bordered: bool) {
         .collect();
 
     let table = Table::new(rows, widths(columns))
-        .header(header_row(columns))
+        .header(header_row(columns, app.sort()))
         .column_spacing(COLUMN_SPACING)
         .row_highlight_style(Style::new().add_modifier(Modifier::REVERSED | Modifier::BOLD))
         .highlight_symbol("▸ ")
@@ -162,6 +163,8 @@ fn draw_table(frame: &mut Frame, app: &mut App, area: Rect, bordered: bool) {
 
     let mut state = TableState::default().with_selected(app.selection());
     frame.render_stateful_widget(table, table_area, &mut state);
+    // The offset is only known after rendering; body clicks map through it.
+    app.set_scroll_offset(state.offset());
 
     if scrolling {
         // `offset` is only known once the table has been rendered above.
@@ -198,22 +201,48 @@ fn widths(columns: Columns) -> Vec<Constraint> {
     widths
 }
 
-fn header_row(columns: Columns) -> Row<'static> {
-    let mut labels = vec!["PID", "NAME"];
-    if columns.user {
-        labels.push("USER");
-    }
-    labels.push("CPU%");
-    if columns.mem {
-        labels.push("MEM");
-    }
-    labels.push("COMMAND");
+fn header_row(columns: Columns, sort: (SortColumn, SortDir)) -> Row<'static> {
+    let labels = column_order(columns)
+        .into_iter()
+        .map(|column| Cell::from(header_label(column, sort)))
+        .collect::<Vec<_>>();
 
-    Row::new(labels.into_iter().map(Cell::new).collect::<Vec<_>>()).style(
+    Row::new(labels).style(
         Style::new()
             .fg(ACCENT)
             .add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
     )
+}
+
+/// The columns in display order — the same order `widths` lays them out in.
+fn column_order(columns: Columns) -> Vec<SortColumn> {
+    let mut order = vec![SortColumn::Pid, SortColumn::Name];
+    if columns.user {
+        order.push(SortColumn::User);
+    }
+    order.push(SortColumn::Cpu);
+    if columns.mem {
+        order.push(SortColumn::Mem);
+    }
+    order.push(SortColumn::Cmd);
+    order
+}
+
+/// The header text for one column, with a direction arrow on the sorted one.
+fn header_label(column: SortColumn, sort: (SortColumn, SortDir)) -> String {
+    let base = match column {
+        SortColumn::Pid => "PID",
+        SortColumn::Name => "NAME",
+        SortColumn::User => "USER",
+        SortColumn::Cpu => "CPU%",
+        SortColumn::Mem => "MEM",
+        SortColumn::Cmd => "COMMAND",
+    };
+    if column == sort.0 {
+        format!("{base} {}", sort.1.arrow())
+    } else {
+        base.to_string()
+    }
 }
 
 fn row_of(row: &ProcRow, columns: Columns, command_width: usize) -> Row<'static> {
@@ -231,8 +260,8 @@ fn row_of(row: &ProcRow, columns: Columns, command_width: usize) -> Row<'static>
     Row::new(cells)
 }
 
-/// How wide the command column will be, asked of the layout engine rather than
-/// recomputed by hand, so it stays right if the columns change.
+/// How wide the command column will be, asked of the layout engine rather
+/// than recomputed by hand, so it stays right if the columns change.
 fn command_width(available: u16, columns: Columns) -> usize {
     // Mirror what the table does: the same constraints, with the inter-column
     // spacing between them.
@@ -247,6 +276,79 @@ fn command_width(available: u16, columns: Columns) -> usize {
         .split(Rect::new(0, 0, available, 1))
         .last()
         .map_or(0, |area| area.width as usize)
+}
+
+// ── Mouse hit-testing ───────────────────────────────────────────────────────
+//
+// Pure geometry questions about the frame the UI drew, answered with the same
+// maths `draw_table` renders with — block inset, scrollbar, the reserved
+// selection-symbol column, and ratatui's own column split — so a click maps
+// to exactly what it visually sits on.
+
+/// The table's geometry as `draw_table` derived it: the inner (post-border)
+/// area, the area the table itself rendered into, and the visible columns.
+fn table_geometry(app: &App, area: Rect) -> Option<(Rect, Rect, Columns)> {
+    let bordered = area.height >= MIN_HEIGHT_FOR_BORDER && area.width >= 40;
+    let inner = if bordered {
+        Rect {
+            x: area.x + 1,
+            y: area.y + 1,
+            width: area.width.saturating_sub(2),
+            height: area.height.saturating_sub(2),
+        }
+    } else {
+        area
+    };
+    if inner.width == 0 || inner.height == 0 {
+        return None;
+    }
+    // The scrollbar column, exactly as `draw_table` reserves it.
+    let body_rows = inner.height.saturating_sub(1) as usize;
+    let scrolling = app.visible_len() > body_rows;
+    let table_area = if scrolling {
+        Rect {
+            width: inner.width.saturating_sub(1),
+            ..inner
+        }
+    } else {
+        inner
+    };
+    Some((inner, table_area, columns_for(table_area.width)))
+}
+
+/// Which sort column a click landed on, when it landed on the header row.
+pub fn header_column_at(app: &App, area: Rect, x: u16, y: u16) -> Option<SortColumn> {
+    let (inner, table_area, columns) = table_geometry(app, area)?;
+    if y != inner.y {
+        return None; // the header is the first row inside the border
+    }
+    // The selection-symbol column is always reserved (`HighlightSpacing::Always`),
+    // and the columns split the rest exactly as ratatui's table does.
+    let columns_area = Rect {
+        x: table_area.x + SYMBOL_WIDTH,
+        width: table_area.width.saturating_sub(SYMBOL_WIDTH),
+        ..table_area
+    };
+    let rects = Layout::horizontal(widths(columns))
+        .flex(Flex::Start)
+        .spacing(COLUMN_SPACING)
+        .split(columns_area);
+    rects
+        .iter()
+        .zip(column_order(columns))
+        .find_map(|(rect, column)| (x >= rect.x && x < rect.x + rect.width).then_some(column))
+}
+
+/// The visible-list index of the row a click landed on, when it landed in the
+/// table body. Below the last row is none, not the last row.
+pub fn body_row_at(app: &App, area: Rect, x: u16, y: u16) -> Option<usize> {
+    let (inner, _, _) = table_geometry(app, area)?;
+    if x < inner.x || x >= inner.x + inner.width {
+        return None;
+    }
+    let body_y = y.checked_sub(inner.y + 1)?; // rows start under the header
+    let index = app.scroll_offset() + body_y as usize;
+    (index < app.visible_len()).then_some(index)
 }
 
 /// Cut to `width` cells, marking the cut with an ellipsis so it reads as
@@ -556,6 +658,67 @@ mod tests {
             app.on_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
         }
         println!("\n=== scrolling, 100x16 ===\n{}", render(&mut app, 100, 16));
+    }
+
+    #[test]
+    fn the_sorted_header_carries_a_direction_arrow() {
+        let mut app = app_with(sample(), &[]);
+        let screen = render(&mut app, 100, 24);
+        assert!(
+            screen.contains("CPU% ▼"),
+            "busiest-first is the default:\n{screen}"
+        );
+
+        app.on_header_click(SortColumn::Name);
+        let flipped = render(&mut app, 100, 24);
+        assert!(flipped.contains("NAME ▲"), "{flipped}");
+        assert!(!flipped.contains("CPU% ▼"), "{flipped}");
+
+        app.reset_sort();
+        let reset = render(&mut app, 100, 24);
+        assert!(reset.contains("CPU% ▼"), "{reset}");
+    }
+
+    #[test]
+    fn header_clicks_map_to_the_column_under_the_cursor() {
+        let app = app_with(sample(), &[]);
+        let area = Rect::new(0, 0, 100, 24);
+        // The header row is the first row inside the border, y = 1.
+        assert_eq!(header_column_at(&app, area, 4, 1), Some(SortColumn::Pid));
+        assert_eq!(header_column_at(&app, area, 12, 1), Some(SortColumn::Name));
+        assert_eq!(header_column_at(&app, area, 33, 1), Some(SortColumn::User));
+        assert_eq!(header_column_at(&app, area, 45, 1), Some(SortColumn::Cpu));
+        assert_eq!(header_column_at(&app, area, 55, 1), Some(SortColumn::Mem));
+        assert_eq!(header_column_at(&app, area, 90, 1), Some(SortColumn::Cmd));
+
+        // The selection-symbol gutter, other rows, and the border are not columns.
+        assert_eq!(header_column_at(&app, area, 1, 1), None);
+        assert_eq!(header_column_at(&app, area, 12, 5), None);
+        assert_eq!(header_column_at(&app, area, 12, 0), None);
+
+        // On a narrow terminal USER and MEM do not exist, so the same spot
+        // lands on a different column and can never sort a hidden one.
+        let narrow = Rect::new(0, 0, 50, 24);
+        assert_eq!(header_column_at(&app, narrow, 45, 1), Some(SortColumn::Cmd));
+    }
+
+    #[test]
+    fn body_clicks_map_to_visible_rows_through_the_scroll_offset() {
+        let mut app = app_with(sample(), &[]);
+        let area = Rect::new(0, 0, 100, 24);
+        assert_eq!(body_row_at(&app, area, 30, 2), Some(0));
+        assert_eq!(body_row_at(&app, area, 30, 3), Some(1));
+        assert_eq!(body_row_at(&app, area, 30, 4), Some(2));
+        // Below the last row is nothing, and neither is the header row.
+        assert_eq!(body_row_at(&app, area, 30, 5), None);
+        assert_eq!(body_row_at(&app, area, 30, 1), None);
+
+        // The mapping goes through the offset the table was last drawn with;
+        // an offset is only ever a real position in the visible list.
+        app.set_scroll_offset(1);
+        assert_eq!(body_row_at(&app, area, 30, 2), Some(1));
+        assert_eq!(body_row_at(&app, area, 30, 3), Some(2));
+        assert_eq!(body_row_at(&app, area, 30, 4), None); // past the last row
     }
 
     #[test]
