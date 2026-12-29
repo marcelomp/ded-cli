@@ -8,7 +8,7 @@
 ![Tests](https://img.shields.io/badge/tests-91%20passing-brightgreen)
 [![CI](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml)
 
-The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge is live once the repository is pushed to `marcelomp/ded-cli`; until then the link 404s.
+The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge reflects the latest workflow run on `main`.
 
 A terminal UI that lists running processes with a fuzzy filter, so you can find the process you want and kill it without reaching for `ps aux | grep`, copying a pid, and typing `kill -9`.
 
@@ -45,7 +45,14 @@ ded
 
 ### Homebrew (macOS)
 
-A formula lives at [`Formula/ded.rb`](Formula/ded.rb). The repository is pushed and tagged (`v0.0.1`) and the formula's `sha256` is filled in, but the GitHub repositories are **private for now**, and Homebrew's fetch is unauthenticated — so `brew tap marcelomp/ded && brew install marcelomp/ded/ded` starts working the day the repositories are made public. Until then, see [`Formula/README.md`](Formula/README.md) for the local-tap workflow that exercises the formula today, and how to bump it on a release. Either way, `cargo install --path . --locked` above is the way to get `ded` on your PATH right now.
+A formula lives at [`Formula/ded.rb`](Formula/ded.rb), published through the tap [`marcelomp/homebrew-ded`](https://github.com/marcelomp/homebrew-ded):
+
+```sh
+brew tap marcelomp/ded
+brew install marcelomp/ded/ded
+```
+
+See [`Formula/README.md`](Formula/README.md) for `--HEAD` installs, the formula test, and how to bump it on a release.
 
 ## Usage
 

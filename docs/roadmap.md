@@ -1,7 +1,7 @@
 # ded — roadmap
 
 Where the project is headed. Priorities were set 2026-12-28 at v0.0.1
-(macOS/Linux, private GitHub repositories, 91 tests passing): **architecture,
+(macOS/Linux, public GitHub repositories, 91 tests passing): **architecture,
 tests and performance improvements come first**; everything else waits or
 happens opportunistically.
 
@@ -65,13 +65,12 @@ Companion page: [features.md](features.md) for what exists today.
   starts to feel heavy.
 - Themes / colour overrides.
 
-## Distribution — blocked on making the repositories public
+## Distribution
 
-- Flip `marcelomp/ded-cli` and `marcelomp/homebrew-ded` to public: at that
-  moment `brew tap marcelomp/ded && brew install marcelomp/ded/ded` starts
-  working (the formula's `sha256` is already filled for tag `v0.0.1`); run
-  `brew audit --strict --formula marcelomp/ded/ded` afterwards — its URL
-  check fails against private repositories.
+- Both `marcelomp/ded-cli` and `marcelomp/homebrew-ded` are now public, so
+  `brew tap marcelomp/ded && brew install marcelomp/ded/ded` is live (the
+  formula's `sha256` is filled for tag `v0.0.1`). Verify with
+  `brew audit --strict --formula marcelomp/ded/ded`.
 
 ## Deferred by design — do not pick up unprompted
 
