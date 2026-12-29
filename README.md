@@ -1,7 +1,5 @@
 # ded
 
-A terminal UI that lists running processes with a fuzzy filter, so you can find the process you want and kill it without reaching for `ps aux | grep`, copying a pid, and typing `kill -9`.
-
 ![Language](https://img.shields.io/badge/language-Rust-orange?logo=rust&logoColor=white)
 ![Edition](https://img.shields.io/badge/edition-2024-blue)
 ![Version](https://img.shields.io/badge/version-0.0.1-informational)
@@ -11,6 +9,10 @@ A terminal UI that lists running processes with a fuzzy filter, so you can find 
 [![CI](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelomp/ded-cli/actions/workflows/ci.yml)
 
 The tests and version badges are static, taken from `cargo test` and `Cargo.toml` on the current revision — bump them on every release. The CI badge is live once the repository is pushed to `marcelomp/ded-cli`; until then the link 404s.
+
+A terminal UI that lists running processes with a fuzzy filter, so you can find the process you want and kill it without reaching for `ps aux | grep`, copying a pid, and typing `kill -9`.
+
+![ded in action — typing `node server` into the filter and killing the top match](docs/img/ded-demo.gif)
 
 ## Features
 
@@ -57,9 +59,7 @@ $ ded
 
 Say a runaway `node` process is pegging a core. Start `ded`, type `node server`, and the list narrows to the node process running `server.js` — it is already selected as the top match. Press enter:
 
-```text
- kill 41822 node? [y/N]
-```
+![The kill confirmation — `kill 4821 node? [y/N]`](docs/img/ded-confirm.svg)
 
 Press `y`, and `ded` sends `SIGTERM` to it, clears the filter, and refreshes so the row disappears. If the process is still alive two seconds later, `ded` escalates to `SIGKILL` and tells you.
 
@@ -144,7 +144,7 @@ With a filter active, results are ranked best-match-first and the top match is s
 - **Scope.** The default signals only the selected process. `--children` walks the descendants and signals them deepest-first, with the selected process last, so a tree dies from the leaves up. `--group` sends one `killpg` to the process group.
 - **Permission errors are reported, not swallowed.** A process owned by another user cannot be signalled, and the status line says `permission denied sending TERM — process is owned by another user`.
 - **After a successful kill** the filter is cleared and a fresh snapshot is requested, so the killed row disappears and you are back in front of the full list.
-- **One-shot mode.** `-o` / `--os` (long form `--quit-after-kill`) closes the interface by itself once the process is gone, and prints a line like `41822 node: killed with TERM` on the normal terminal afterwards. It deliberately does *not* quit if the kill failed — the error is the useful output, so the interface stays up with it on screen.
+- **One-shot mode.** `-o` / `--os` (long form `--quit-after-kill`) closes the interface by itself once the process is gone, and prints a line like `4821 node: killed with TERM` on the normal terminal afterwards. It deliberately does *not* quit if the kill failed — the error is the useful output, so the interface stays up with it on screen.
 - **Messages are transient.** A status line message is cleared by your next keypress.
 
 ## Packages used

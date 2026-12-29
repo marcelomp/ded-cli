@@ -576,6 +576,293 @@ mod tests {
         out
     }
 
+    /// Let the background matcher finish, the way `app_with` does after ingest.
+    fn settle(app: &mut App) {
+        for _ in 0..200 {
+            app.tick();
+            if !app.matcher_running() {
+                break;
+            }
+        }
+    }
+
+    /// A table fuller than `sample`, so the README frames look like a real
+    /// session. The busiest row is the `node server.js` process the story
+    /// in the Usage section kills.
+    fn busy() -> Vec<ProcRow> {
+        vec![
+            row(
+                4821,
+                "node",
+                "node server.js --port 3000",
+                98.3,
+                1_288_490_188,
+            ),
+            row(
+                4830,
+                "postgres",
+                "postgres -D /var/lib/pg",
+                34.1,
+                858_993_459,
+            ),
+            row(
+                700,
+                "WindowServer",
+                "/System/Library/WindowServer",
+                12.5,
+                536_870_912,
+            ),
+            row(
+                910,
+                "chrome",
+                "/Applications/Chrome --type=renderer",
+                8.2,
+                1_073_741_824,
+            ),
+            row(
+                2140,
+                "rustc",
+                "rustc --edition=2024 main.rs",
+                7.9,
+                966_367_641,
+            ),
+            row(666, "spotify", "spotify", 4.6, 721_554_505),
+            row(331, "dockerd", "dockerd", 2.4, 268_435_456),
+            row(
+                1208,
+                "code",
+                "/Applications/Code Helper (Plugin)",
+                1.8,
+                536_870_912,
+            ),
+            row(2401, "sshd", "sshd: mmendes [priv]", 0.3, 8_388_608),
+            row(4840, "sleep", "sleep 3000", 0.0, 4096),
+        ]
+    }
+
+    /// Writes the README stills as SVG, one per beat of the Usage story:
+    /// `FRAMES_DIR=docs/img cargo test render_readme_frames -- --ignored --nocapture`
+    #[test]
+    #[ignore = "writes the README frames instead of asserting on them"]
+    fn render_readme_frames() {
+        let dir = std::env::var_os("FRAMES_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("target/readme-frames"));
+        std::fs::create_dir_all(&dir).expect("frames dir");
+
+        // 1. Just started: the whole table, busiest first, no filter.
+        let mut app = app_with(busy(), &[]);
+        write_frame_svg(&dir, "ded-main", &mut app);
+
+        // 2. Typed `node server`: the list narrows to the one match, which is
+        //    already selected as the top match.
+        let mut app = app_with(busy(), &[]);
+        for ch in "node server".chars() {
+            app.on_key(KeyEvent::new(KeyCode::Char(ch), KeyModifiers::NONE));
+        }
+        settle(&mut app);
+        write_frame_svg(&dir, "ded-filtered", &mut app);
+
+        // 3. Pressed enter: the confirmation prompt takes over the status line.
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        write_frame_svg(&dir, "ded-confirm", &mut app);
+    }
+
+    // ── SVG rendering ───────────────────────────────────────────────────────
+    //
+    // The same TestBackend buffer the assertion tests read, written out as
+    // SVG: one background rect per styled cell, then either an exact
+    // rectangle for a block glyph (so the CPU meters stay crisp without any
+    // font) or a text glyph for everything else. No terminal, no external
+    // converter.
+
+    /// Cell size in SVG units: at font-size 20 a monospace advance is 12px.
+    const CW: f32 = 12.0;
+    const CH: f32 = 24.0;
+
+    /// The theme the frames are drawn with: Reset resolved to concrete colours
+    /// (Catppuccin-ish dark), base ratatui colours to their hex.
+    fn hex_colour(color: Color) -> &'static str {
+        match color {
+            Color::Cyan => "#89dceb",
+            Color::DarkGray => "#6c7086",
+            Color::Red => "#f38ba8",
+            Color::Green => "#a6e3a1",
+            Color::Yellow => "#f9e2af",
+            Color::Black => "#1e1e2e",
+            // Gray, White, Reset — and anything the UI picks up later — fall
+            // back to the default foreground.
+            _ => "#cdd6f4",
+        }
+    }
+
+    /// One full-cell rectangle, the drawing primitive for meters and selection.
+    fn svg_rect(x: f32, y: f32, fraction: f32, fill: &str, opacity: &str) -> String {
+        let w = CW * fraction;
+        format!(
+            "<rect x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{CH}\" fill=\"{fill}\"{opacity}/>\n"
+        )
+    }
+
+    /// One text glyph, pinned to the cell so font metric drift cannot shift
+    /// the columns.
+    fn svg_text(
+        x: f32,
+        y: f32,
+        symbol: &str,
+        fg: &str,
+        bold: bool,
+        dim: bool,
+        underline: bool,
+    ) -> String {
+        let ty = y + CH * 0.78;
+        let mut extra = String::new();
+        if bold {
+            extra.push_str(" font-weight=\"700\"");
+        }
+        if dim {
+            extra.push_str(" opacity=\"0.55\"");
+        }
+        // Underline drawn as a rule, not text-decoration: SVG rasterisers
+        // disagree about the attribute, a rect renders everywhere.
+        let mut out = format!(
+            "<text x=\"{x}\" y=\"{ty}\" fill=\"{fg}\"{extra} textLength=\"{CW}\" \
+             lengthAdjust=\"spacingAndGlyphs\">{symbol}</text>\n"
+        );
+        if underline {
+            out.push_str(&format!(
+                "<rect x=\"{x}\" y=\"{}\" width=\"{CW}\" height=\"2\" fill=\"{fg}\"/>\n",
+                y + CH * 0.92
+            ));
+        }
+        out
+    }
+
+    /// Escape the five XML entities; command lines can carry most of them.
+    fn xml_escape(symbol: &str) -> String {
+        symbol
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "&apos;")
+    }
+
+    /// Render the UI to an SVG string.
+    fn render_svg(app: &mut App, width: u16, height: u16) -> String {
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
+        terminal.draw(|frame| draw(frame, app)).expect("draw");
+        let buffer = terminal.backend().buffer().clone();
+
+        let page_bg = "#1e1e2e";
+        let w = f32::from(width) * CW;
+        let h = f32::from(height) * CH;
+        let mut svg = format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" \
+             viewBox=\"0 0 {w} {h}\" font-family=\"'JetBrains Mono','SF Mono',Menlo,DejaVu \
+             Sans Mono,Consolas,monospace\" text-rendering=\"geometricPrecision\">\n\
+             <rect width=\"{w}\" height=\"{h}\" fill=\"{page_bg}\"/>\n"
+        );
+
+        for y in 0..buffer.area.height {
+            for x in 0..buffer.area.width {
+                let Some(cell) = buffer.cell((x, y)) else {
+                    continue;
+                };
+                // Resolve defaults (page background behind, light text in
+                // front), then apply Reversed by swapping — exactly what a
+                // terminal would do.
+                let mut fg = match cell.fg {
+                    Color::Reset => Color::Gray,
+                    other => other,
+                };
+                let mut bg = match cell.bg {
+                    Color::Reset => Color::Black, // Black is the page colour
+                    other => other,
+                };
+                if cell.modifier.contains(Modifier::REVERSED) {
+                    std::mem::swap(&mut fg, &mut bg);
+                }
+                let fg_hex = hex_colour(fg);
+                let bg_hex = hex_colour(bg);
+                let (cx, cy) = (f32::from(x) * CW, f32::from(y) * CH);
+
+                if bg_hex != page_bg {
+                    svg.push_str(&svg_rect(cx, cy, 1.0, bg_hex, ""));
+                }
+
+                let bold = cell.modifier.contains(Modifier::BOLD);
+                let dim = cell.modifier.contains(Modifier::DIM);
+                let underline = cell.modifier.contains(Modifier::UNDERLINED);
+
+                // Block glyphs become exact geometry; everything else is text.
+                match cell.symbol() {
+                    " " => {}
+                    "█" => svg.push_str(&svg_rect(cx, cy, 1.0, fg_hex, "")),
+                    "░" => svg.push_str(&svg_rect(cx, cy, 1.0, fg_hex, " opacity=\"0.35\"")),
+                    "▏" | "▎" | "▍" | "▌" | "▋" | "▊" | "▉" => {
+                        let eighths = match cell.symbol() {
+                            "▏" => 1.0,
+                            "▎" => 2.0,
+                            "▍" => 3.0,
+                            "▌" => 4.0,
+                            "▋" => 5.0,
+                            "▊" => 6.0,
+                            _ => 7.0,
+                        };
+                        svg.push_str(&svg_rect(cx, cy, eighths / 8.0, fg_hex, ""));
+                    }
+                    symbol => {
+                        let escaped = xml_escape(symbol);
+                        svg.push_str(&svg_text(cx, cy, &escaped, fg_hex, bold, dim, underline));
+                    }
+                }
+            }
+        }
+        svg.push_str("</svg>\n");
+        svg
+    }
+
+    /// Write one frame as SVG.
+    fn write_frame_svg(dir: &std::path::Path, name: &str, app: &mut App) {
+        let svg = render_svg(app, 100, 24);
+        let path = dir.join(format!("{name}.svg"));
+        std::fs::write(&path, svg).expect("write svg frame");
+        println!("wrote {}", path.display());
+    }
+
+    /// Writes one SVG per keystroke of the Usage story — `ded`, typing
+    /// `node server`, enter — for assembly into the README's demo GIF at
+    /// `docs/img/ded-demo.gif`. The whole recipe:
+    ///
+    ///     GIF_FRAMES_DIR=/tmp/gif cargo test render_gif_frames -- --ignored --nocapture
+    ///     (cd /tmp/gif && node ~/dev/ded-cli/dev/render/rasterize.js . /tmp/gif-png frame-*.svg)
+    ///     cp /tmp/gif-png/frame-12.png /tmp/gif-png/frame-13.png   # hold the
+    ///     cp /tmp/gif-png/frame-12.png /tmp/gif-png/frame-14.png   # last frame
+    ///     cp /tmp/gif-png/frame-12.png /tmp/gif-png/frame-15.png   # so it rests
+    ///     ffmpeg -framerate 7 -i /tmp/gif-png/frame-%02d.png -filter_complex \
+    ///       "[0:v]split[a][b];[a]palettegen[p];[b][p]paletteuse" docs/img/ded-demo.gif
+    #[test]
+    #[ignore = "writes GIF frames instead of asserting on them"]
+    fn render_gif_frames() {
+        let dir = std::env::var_os("GIF_FRAMES_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("target/gif-frames"));
+        std::fs::create_dir_all(&dir).expect("gif frames dir");
+
+        let mut app = app_with(busy(), &[]);
+        write_frame_svg(&dir, "frame-00", &mut app);
+        let mut step = 1;
+        for ch in "node server".chars() {
+            app.on_key(KeyEvent::new(KeyCode::Char(ch), KeyModifiers::NONE));
+            settle(&mut app);
+            write_frame_svg(&dir, &format!("frame-{step:02}"), &mut app);
+            step += 1;
+        }
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        write_frame_svg(&dir, &format!("frame-{step:02}"), &mut app);
+    }
+
     fn row(pid: u32, name: &str, cmdline: &str, cpu: f32, mem: u64) -> ProcRow {
         ProcRow {
             pid: Pid::from_u32(pid),

@@ -1,0 +1,9 @@
+{
+  "name": "ded-render",
+  "private": true,
+  "description": "Rasterizes the SVG frames emitted by the ignored ui.rs tests into PNGs for the README demo GIF.",
+  "type": "commonjs",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

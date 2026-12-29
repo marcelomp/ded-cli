@@ -1,0 +1,600 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="576" viewBox="0 0 1200 576" font-family="'JetBrains Mono','SF Mono',Menlo,DejaVu Sans Mono,Consolas,monospace" text-rendering="geometricPrecision">
+<rect width="1200" height="576" fill="#1e1e2e"/>
+<text x="0" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="12" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="36" y="18.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="48" y="18.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="60" y="18.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="84" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="96" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="108" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="120" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="132" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="144" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="156" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="168" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="180" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="192" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="204" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="216" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="228" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="240" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="252" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="264" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="276" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="288" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="300" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="312" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="324" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="336" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="348" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="360" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="372" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="384" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="396" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="408" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="420" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="432" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="444" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="456" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="468" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="480" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="492" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="504" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="516" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="528" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="540" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="552" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="564" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="576" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="588" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="600" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="612" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="624" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="636" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="648" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="660" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="672" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="684" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="696" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="708" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="720" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="732" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="744" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="756" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="768" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="780" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="792" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="804" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="816" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="828" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="840" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="852" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="864" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="876" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="888" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="900" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="912" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="924" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="936" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="948" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="960" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="972" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="996" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="1008" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="1032" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">p</text>
+<text x="1044" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="1056" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="1068" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">c</text>
+<text x="1080" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="1104" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="1128" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="1140" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="1152" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="1164" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">G</text>
+<text x="1188" y="18.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="0" y="42.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">P</text>
+<rect x="36" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="48" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">I</text>
+<rect x="48" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="60" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">D</text>
+<rect x="60" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="120" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">N</text>
+<rect x="120" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="132" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">A</text>
+<rect x="132" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="144" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<rect x="144" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="156" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">E</text>
+<rect x="156" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="348" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">U</text>
+<rect x="348" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="360" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">S</text>
+<rect x="360" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="372" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">E</text>
+<rect x="372" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="384" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">R</text>
+<rect x="384" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="480" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">C</text>
+<rect x="480" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="492" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">P</text>
+<rect x="492" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="504" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">U</text>
+<rect x="504" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="516" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">%</text>
+<rect x="516" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="540" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">▼</text>
+<rect x="540" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="636" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<rect x="636" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="648" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">E</text>
+<rect x="648" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="660" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<rect x="660" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="744" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">C</text>
+<rect x="744" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="756" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">O</text>
+<rect x="756" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="768" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<rect x="768" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="780" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<rect x="780" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="792" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">A</text>
+<rect x="792" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="804" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">N</text>
+<rect x="804" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="816" y="42.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">D</text>
+<rect x="816" y="46.08" width="12" height="2" fill="#89dceb"/>
+<text x="1188" y="42.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="66.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="12" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="12" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">▸</text>
+<rect x="24" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="36" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="36" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">4</text>
+<rect x="48" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="48" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<rect x="60" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="60" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<rect x="72" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="72" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<rect x="84" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="96" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="108" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="120" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="120" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<rect x="132" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="132" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<rect x="144" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="144" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<rect x="156" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="156" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="168" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="180" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="192" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="204" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="216" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="228" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="240" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="252" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="264" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="276" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="288" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="300" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="312" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="324" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="336" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="348" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="348" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<rect x="360" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="360" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<rect x="372" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="372" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="384" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="384" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<rect x="396" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="396" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<rect x="408" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="408" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="420" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="420" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<rect x="432" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="444" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="456" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="468" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="480" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="492" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="492" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">9</text>
+<rect x="504" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="504" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<rect x="516" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="516" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<rect x="528" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="528" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">3</text>
+<rect x="540" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="552" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="552" y="48" width="12" height="24" fill="#1e1e2e"/>
+<rect x="564" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="564" y="48" width="12" height="24" fill="#1e1e2e"/>
+<rect x="576" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="576" y="48" width="12" height="24" fill="#1e1e2e"/>
+<rect x="588" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="588" y="48" width="12" height="24" fill="#1e1e2e"/>
+<rect x="600" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="600" y="48" width="12" height="24" fill="#1e1e2e"/>
+<rect x="612" y="48" width="12" height="24" fill="#f38ba8"/>
+<rect x="612" y="48" width="10.5" height="24" fill="#1e1e2e"/>
+<rect x="624" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="636" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="648" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="660" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="672" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="672" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<rect x="684" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="684" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<rect x="696" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="696" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<rect x="708" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="708" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">G</text>
+<rect x="720" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="732" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="744" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="744" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<rect x="756" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="756" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<rect x="768" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="768" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<rect x="780" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="780" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="792" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="804" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="804" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<rect x="816" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="816" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="828" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="828" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<rect x="840" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="840" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">v</text>
+<rect x="852" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="852" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<rect x="864" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="864" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<rect x="876" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="876" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<rect x="888" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="888" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">j</text>
+<rect x="900" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="900" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<rect x="912" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="924" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="924" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">-</text>
+<rect x="936" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="936" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">-</text>
+<rect x="948" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="948" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">p</text>
+<rect x="960" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="960" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<rect x="972" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="972" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<rect x="984" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="984" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">t</text>
+<rect x="996" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1008" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="1008" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">3</text>
+<rect x="1020" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="1020" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<rect x="1032" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="1032" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<rect x="1044" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="1044" y="66.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<rect x="1056" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1068" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1080" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1092" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1104" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1116" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1128" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1140" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1152" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1164" y="48" width="12" height="24" fill="#cdd6f4"/>
+<rect x="1176" y="48" width="12" height="24" fill="#cdd6f4"/>
+<text x="1188" y="66.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="90.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">7</text>
+<text x="48" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="60" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="120" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">W</text>
+<text x="132" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">i</text>
+<text x="144" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="156" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="168" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="180" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">w</text>
+<text x="192" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">S</text>
+<text x="204" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="216" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="228" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">v</text>
+<text x="240" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="252" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="348" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<text x="360" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<text x="372" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="384" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="396" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="408" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="420" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="492" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="504" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="516" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="528" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">5</text>
+<rect x="552" y="72" width="9" height="24" fill="#a6e3a1"/>
+<rect x="564" y="72" width="12" height="24" fill="#6c7086" opacity="0.35"/>
+<rect x="576" y="72" width="12" height="24" fill="#6c7086" opacity="0.35"/>
+<rect x="588" y="72" width="12" height="24" fill="#6c7086" opacity="0.35"/>
+<rect x="600" y="72" width="12" height="24" fill="#6c7086" opacity="0.35"/>
+<rect x="612" y="72" width="12" height="24" fill="#6c7086" opacity="0.35"/>
+<text x="648" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="660" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="672" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="684" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="696" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="708" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">M</text>
+<text x="744" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="756" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">S</text>
+<text x="768" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">y</text>
+<text x="780" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="792" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">t</text>
+<text x="804" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="816" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<text x="828" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="840" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">L</text>
+<text x="852" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">i</text>
+<text x="864" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">b</text>
+<text x="876" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="888" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">a</text>
+<text x="900" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="912" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">y</text>
+<text x="924" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="936" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">W</text>
+<text x="948" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">i</text>
+<text x="960" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="972" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="984" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="996" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">w</text>
+<text x="1008" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">S</text>
+<text x="1020" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="1032" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="1044" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">v</text>
+<text x="1056" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="1068" y="90.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="1188" y="90.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="114.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="114.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="138.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="138.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="162.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="162.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="186.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="186.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="210.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="210.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="234.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="234.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="258.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="258.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="282.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="282.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="306.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="306.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="330.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="330.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="354.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="354.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="378.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="378.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="402.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="402.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="426.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="426.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="450.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="450.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="474.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1188" y="474.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="0" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="12" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="24" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="36" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="48" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="60" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="72" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="84" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="96" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="108" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="120" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="132" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="144" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="156" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="168" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="180" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="192" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="204" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="216" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="228" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="240" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="252" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="264" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="276" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="288" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="300" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="312" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="324" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="336" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="348" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="360" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="372" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="384" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="396" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="408" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="420" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="432" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="444" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="456" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="468" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="480" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="492" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="504" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="516" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="528" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="540" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="552" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="564" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="576" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="588" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="600" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="612" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="624" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="636" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="648" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="660" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="672" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="684" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="696" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="708" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="720" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="732" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="744" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="756" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="768" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="780" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="792" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="804" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="816" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="828" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="840" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="852" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="864" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="876" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="888" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="900" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="912" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="924" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="936" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="948" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="960" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="972" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="984" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="996" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1008" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1020" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1032" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1044" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1056" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1068" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1080" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1092" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1104" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1116" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1128" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1140" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1152" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1164" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1176" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="1188" y="498.72" fill="#6c7086" textLength="12" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="12" y="522.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="24" y="522.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="36" y="522.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="48" y="522.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="72" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="96" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<text x="108" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">m</text>
+<text x="120" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="132" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="144" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="156" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="168" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="192" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="216" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">9</text>
+<text x="228" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="240" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="252" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="264" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">%</text>
+<text x="288" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">c</text>
+<text x="300" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">p</text>
+<text x="312" y="522.72" fill="#f38ba8" textLength="12" lengthAdjust="spacingAndGlyphs">u</text>
+<text x="336" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="360" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="372" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="384" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="396" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">G</text>
+<text x="420" y="522.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="444" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="456" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="468" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="480" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="504" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="516" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="528" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="540" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">v</text>
+<text x="552" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="564" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="576" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="588" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">j</text>
+<text x="600" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="624" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">-</text>
+<text x="636" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">-</text>
+<text x="648" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">p</text>
+<text x="660" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="672" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="684" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">t</text>
+<text x="708" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="720" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="732" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="744" y="522.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="0" y="546.72" fill="#89dceb" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">❯</text>
+<text x="24" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="36" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="48" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="60" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="84" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">s</text>
+<text x="96" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="108" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="120" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">v</text>
+<text x="132" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="144" y="546.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<rect x="156" y="528" width="12" height="24" fill="#cdd6f4"/>
+<text x="1044" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="1056" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="1068" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="1080" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="1104" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="1128" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">f</text>
+<text x="1140" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="1152" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="1164" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">z</text>
+<text x="1176" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="1188" y="546.72" fill="#cdd6f4" opacity="0.55" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<rect x="0" y="552" width="12" height="24" fill="#f38ba8"/>
+<rect x="12" y="552" width="12" height="24" fill="#f38ba8"/>
+<text x="12" y="570.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">k</text>
+<rect x="24" y="552" width="12" height="24" fill="#f38ba8"/>
+<text x="24" y="570.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">i</text>
+<rect x="36" y="552" width="12" height="24" fill="#f38ba8"/>
+<text x="36" y="570.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">l</text>
+<rect x="48" y="552" width="12" height="24" fill="#f38ba8"/>
+<text x="48" y="570.72" fill="#1e1e2e" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">l</text>
+<rect x="60" y="552" width="12" height="24" fill="#f38ba8"/>
+<text x="72" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="84" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="96" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="108" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="132" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="144" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="156" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="168" y="570.72" fill="#cdd6f4" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">e</text>
+<text x="180" y="570.72" fill="#cdd6f4" textLength="12" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="204" y="570.72" fill="#f38ba8" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">[</text>
+<text x="216" y="570.72" fill="#f38ba8" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">y</text>
+<text x="228" y="570.72" fill="#f38ba8" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="240" y="570.72" fill="#f38ba8" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">N</text>
+<text x="252" y="570.72" fill="#f38ba8" font-weight="700" textLength="12" lengthAdjust="spacingAndGlyphs">]</text>
+</svg>
