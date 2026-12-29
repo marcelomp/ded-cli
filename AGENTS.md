@@ -30,7 +30,7 @@ Layered so the interesting logic is testable with no terminal and no real proces
 | `proc.rs` | `ProcRow`, `ProcSource`, `SysinfoSource`, `Refresher` thread. |
 | `ui.rs` | ratatui table, detail strip, filter line, status bar. |
 | `tui.rs` | Terminal setup and the event loop. |
-| `Formula/`, `packaging/` | Distribution only: Homebrew formula, and an nfpm config for `.deb`/`.rpm`. |
+| `Formula/` | Distribution only: the Homebrew formula. |
 | `docs/` | User-facing documentation only: `features.md` (the feature list, use case by use case) and `roadmap.md` (priorities and ideas). Keep these in step when behaviour changes. |
 
 ## Conventions

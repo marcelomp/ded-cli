@@ -53,8 +53,8 @@ Companion page: [features.md](features.md) for what exists today.
   node. Pairs naturally with `--quit-after-kill` for keybindings — one key
   press kills the best match.
 - **Shell completions** via `clap_complete` (bash/zsh/fish).
-- **Man page**: the nfpm config's `contents` is already shaped to carry one;
-  write it once `--help` is considered stable.
+- **Man page**: write it once `--help` is considered stable; the Homebrew
+  formula can install it alongside the binary.
 
 ## Ideas — discussed, not committed
 
@@ -72,9 +72,6 @@ Companion page: [features.md](features.md) for what exists today.
   working (the formula's `sha256` is already filled for tag `v0.0.1`); run
   `brew audit --strict --formula marcelomp/ded/ded` afterwards — its URL
   check fails against private repositories.
-- Build and test the `.deb`/`.rpm` on a Linux host (`packaging/build-packages.sh`
-  refuses non-ELF binaries on macOS by design); the packaging docs and the
-  `DED_*` variables are ready.
 
 ## Deferred by design — do not pick up unprompted
 

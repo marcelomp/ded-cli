@@ -190,6 +190,5 @@ While `kill … ? [y/N]` is up, only `y`/`Y` (go), `n`/`N`/`esc` (cancel) and
 ## Platforms
 
 macOS and Linux today; Windows later. Install with
-`cargo install --path . --locked` from a checkout. A Homebrew formula and
-Linux `.deb`/`.rpm` packaging exist in the repository — see the
-[README](../README.md) for their current status.
+`cargo install --path . --locked` from a checkout, or through the Homebrew
+formula — see the [README](../README.md) for its current status.

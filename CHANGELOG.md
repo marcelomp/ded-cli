@@ -28,6 +28,11 @@ All notable changes to `ded` are documented here. The format follows
   its command line actually appears or changes. Most of the per-refresh CPU
   beyond the system scan itself is gone.
 
+### Removed
+
+- Linux `.deb`/`.rpm` packaging (the `packaging/` nfpm config and build
+  script). Homebrew and `cargo install --path .` are the supported routes.
+
 ## [0.0.1] - 2026-12-28
 
 ### Added

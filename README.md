@@ -45,16 +45,6 @@ ded
 
 A formula lives at [`Formula/ded.rb`](Formula/ded.rb). The repository is pushed and tagged (`v0.0.1`) and the formula's `sha256` is filled in, but the GitHub repositories are **private for now**, and Homebrew's fetch is unauthenticated — so `brew tap marcelomp/ded && brew install marcelomp/ded/ded` starts working the day the repositories are made public. Until then, see [`Formula/README.md`](Formula/README.md) for the local-tap workflow that exercises the formula today, and how to bump it on a release. Either way, `cargo install --path . --locked` above is the way to get `ded` on your PATH right now.
 
-### Linux packages (.deb, .rpm)
-
-[`packaging/`](packaging/) holds an [nfpm](https://nfpm.goreleaser.com/) config and a build script that produce both a `.deb` and an `.rpm` from one source of truth:
-
-```sh
-packaging/build-packages.sh            # artifacts land in target/packages/
-```
-
-These are **not built or published** yet — they must be built from a Linux ELF binary, so run the script on a Linux host or cross-compile first; see [`packaging/README.md`](packaging/README.md) for that note and the cross-compilation instructions.
-
 ## Usage
 
 Run `ded` with no arguments and the whole process table appears, sorted busiest first, with the filter line at the bottom. Type to narrow the list, move the selection with the arrow keys, and press enter to kill what is selected.
